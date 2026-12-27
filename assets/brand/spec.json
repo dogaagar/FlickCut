@@ -1,0 +1,65 @@
+{
+ "font": "Doto wght 900 (UPM 1000)",
+ "grid_pitch": 100,
+ "dot": 100,
+ "dot_gap": 0,
+ "font_dot": 90,
+ "letter_spacing": "one empty grid column between letters",
+ "letter_columns": [
+  [
+   0,
+   4
+  ],
+  [
+   6,
+   8
+  ],
+  [
+   10,
+   12
+  ],
+  [
+   14,
+   18
+  ],
+  [
+   20,
+   24
+  ],
+  [
+   26,
+   30
+  ],
+  [
+   32,
+   36
+  ],
+  [
+   38,
+   42
+  ]
+ ],
+ "red_dot": {
+  "size": 100,
+  "cell": [
+   11,
+   6
+  ],
+  "gap_to_stem_top": 100
+ },
+ "wordmark_box": {
+  "w": 4300,
+  "h": 700,
+  "ratio": 6.1429
+ },
+ "icon": {
+  "canvas": 1024,
+  "i_height_share": 0.56,
+  "scale": 0.8192,
+  "left": 389.12,
+  "right": 634.88,
+  "top": 225.27999999999997,
+  "bottom": 798.72,
+  "stem_centre_x": 512.0
+ }
+}

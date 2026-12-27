@@ -1,0 +1,1260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" id="theme-color" content="#EDEDED">
+<title>Flickcut</title>
+<link rel="icon" href="/static/icon.ico" sizes="16x16 24x24 32x32 48x48">
+<link rel="icon" type="image/png" href="/static/icon.png" sizes="512x512">
+<link rel="stylesheet" href="/static/app.css">
+<script defer src="/static/app.js"></script>
+<script defer src="/static/studio.js"></script>
+</head>
+<body>
+
+<div class="auth-gate hidden" id="terms-gate" role="dialog" aria-modal="true" aria-labelledby="terms-title">
+  <form class="auth-card" id="terms-form">
+    <h1 id="terms-title">Before you start</h1>
+    <p class="auth-sub">Flickcut makes clips from the videos you choose, right here on your computer.
+      Only clip videos you own or have permission to use. You're responsible for what you publish.</p>
+    <label class="terms-check"><input type="checkbox" id="terms-ok">
+      <span>I agree to the <a href="/static/legal/terms.html" target="_blank" rel="noopener">Terms of Use</a>
+      and <a href="/static/legal/privacy.html" target="_blank" rel="noopener">Privacy Policy</a></span></label>
+    <div class="auth-msg err hidden" id="terms-err" role="alert"></div>
+    <button type="submit" class="btn primary" id="terms-continue" disabled>Continue</button>
+  </form>
+</div>
+<div class="auth-gate hidden" id="setup-gate" role="dialog" aria-modal="true" aria-labelledby="setup-title">
+  <div class="auth-card setup-card">
+    <h1 id="setup-title">Getting ready</h1>
+    <p class="auth-sub">Flickcut downloads its speech and video models once. This takes a few minutes.</p>
+    <div class="setup-total">
+      <div class="setup-bar"><i id="setup-total-bar"></i></div>
+      <div class="setup-total-row"><span id="setup-total-txt" class="tnum">Checking…</span><span id="setup-eta" class="tnum"></span></div>
+    </div>
+    <ul class="setup-list" id="setup-list"></ul>
+    <div class="auth-msg err hidden" id="setup-err" role="alert"></div>
+    <button type="button" class="btn primary hidden" id="setup-retry">Try again</button>
+  </div>
+</div>
+<header class="site-header">
+  <nav class="site-nav" aria-label="Primary">
+    <button type="button" class="brand" data-nav="home" aria-label="Flickcut home">
+      <svg class="brand-word" viewBox="0 0 4300 700" fill="currentColor" role="img" aria-label="Flickcut"><rect x="0" y="300" width="100" height="100" style="--c:0;--r:3"/><rect x="100" y="600" width="100" height="100" style="--c:1;--r:0"/><rect x="100" y="500" width="100" height="100" style="--c:1;--r:1"/><rect x="100" y="400" width="100" height="100" style="--c:1;--r:2"/><rect x="100" y="300" width="100" height="100" style="--c:1;--r:3"/><rect x="100" y="200" width="100" height="100" style="--c:1;--r:4"/><rect x="100" y="100" width="100" height="100" style="--c:1;--r:5"/><rect x="200" y="300" width="100" height="100" style="--c:2;--r:3"/><rect x="200" y="0" width="100" height="100" style="--c:2;--r:6"/><rect x="300" y="300" width="100" height="100" style="--c:3;--r:3"/><rect x="300" y="0" width="100" height="100" style="--c:3;--r:6"/><rect x="400" y="100" width="100" height="100" style="--c:4;--r:5"/><rect x="600" y="600" width="100" height="100" style="--c:6;--r:0"/><rect x="600" y="0" width="100" height="100" style="--c:6;--r:6"/><rect x="700" y="600" width="100" height="100" style="--c:7;--r:0"/><rect x="700" y="500" width="100" height="100" style="--c:7;--r:1"/><rect x="700" y="400" width="100" height="100" style="--c:7;--r:2"/><rect x="700" y="300" width="100" height="100" style="--c:7;--r:3"/><rect x="700" y="200" width="100" height="100" style="--c:7;--r:4"/><rect x="700" y="100" width="100" height="100" style="--c:7;--r:5"/><rect x="700" y="0" width="100" height="100" style="--c:7;--r:6"/><rect x="800" y="600" width="100" height="100" style="--c:8;--r:0"/><rect x="1000" y="600" width="100" height="100" style="--c:10;--r:0"/><rect x="1000" y="200" width="100" height="100" style="--c:10;--r:4"/><rect x="1100" y="600" width="100" height="100" style="--c:11;--r:0"/><rect x="1100" y="500" width="100" height="100" style="--c:11;--r:1"/><rect x="1100" y="400" width="100" height="100" style="--c:11;--r:2"/><rect x="1100" y="300" width="100" height="100" style="--c:11;--r:3"/><rect x="1100" y="200" width="100" height="100" style="--c:11;--r:4"/><rect x="1200" y="600" width="100" height="100" style="--c:12;--r:0"/><rect x="1400" y="500" width="100" height="100" style="--c:14;--r:1"/><rect x="1400" y="400" width="100" height="100" style="--c:14;--r:2"/><rect x="1400" y="300" width="100" height="100" style="--c:14;--r:3"/><rect x="1500" y="600" width="100" height="100" style="--c:15;--r:0"/><rect x="1500" y="200" width="100" height="100" style="--c:15;--r:4"/><rect x="1600" y="600" width="100" height="100" style="--c:16;--r:0"/><rect x="1600" y="200" width="100" height="100" style="--c:16;--r:4"/><rect x="1700" y="600" width="100" height="100" style="--c:17;--r:0"/><rect x="1700" y="200" width="100" height="100" style="--c:17;--r:4"/><rect x="1800" y="500" width="100" height="100" style="--c:18;--r:1"/><rect x="1800" y="300" width="100" height="100" style="--c:18;--r:3"/><rect x="2000" y="600" width="100" height="100" style="--c:20;--r:0"/><rect x="2000" y="500" width="100" height="100" style="--c:20;--r:1"/><rect x="2000" y="400" width="100" height="100" style="--c:20;--r:2"/><rect x="2000" y="300" width="100" height="100" style="--c:20;--r:3"/><rect x="2000" y="200" width="100" height="100" style="--c:20;--r:4"/><rect x="2000" y="100" width="100" height="100" style="--c:20;--r:5"/><rect x="2000" y="0" width="100" height="100" style="--c:20;--r:6"/><rect x="2100" y="400" width="100" height="100" style="--c:21;--r:2"/><rect x="2200" y="400" width="100" height="100" style="--c:22;--r:2"/><rect x="2300" y="500" width="100" height="100" style="--c:23;--r:1"/><rect x="2300" y="300" width="100" height="100" style="--c:23;--r:3"/><rect x="2400" y="600" width="100" height="100" style="--c:24;--r:0"/><rect x="2400" y="200" width="100" height="100" style="--c:24;--r:4"/><rect x="2600" y="500" width="100" height="100" style="--c:26;--r:1"/><rect x="2600" y="400" width="100" height="100" style="--c:26;--r:2"/><rect x="2600" y="300" width="100" height="100" style="--c:26;--r:3"/><rect x="2700" y="600" width="100" height="100" style="--c:27;--r:0"/><rect x="2700" y="200" width="100" height="100" style="--c:27;--r:4"/><rect x="2800" y="600" width="100" height="100" style="--c:28;--r:0"/><rect x="2800" y="200" width="100" height="100" style="--c:28;--r:4"/><rect x="2900" y="600" width="100" height="100" style="--c:29;--r:0"/><rect x="2900" y="200" width="100" height="100" style="--c:29;--r:4"/><rect x="3000" y="500" width="100" height="100" style="--c:30;--r:1"/><rect x="3000" y="300" width="100" height="100" style="--c:30;--r:3"/><rect x="3200" y="500" width="100" height="100" style="--c:32;--r:1"/><rect x="3200" y="400" width="100" height="100" style="--c:32;--r:2"/><rect x="3200" y="300" width="100" height="100" style="--c:32;--r:3"/><rect x="3200" y="200" width="100" height="100" style="--c:32;--r:4"/><rect x="3300" y="600" width="100" height="100" style="--c:33;--r:0"/><rect x="3400" y="600" width="100" height="100" style="--c:34;--r:0"/><rect x="3500" y="500" width="100" height="100" style="--c:35;--r:1"/><rect x="3600" y="600" width="100" height="100" style="--c:36;--r:0"/><rect x="3600" y="500" width="100" height="100" style="--c:36;--r:1"/><rect x="3600" y="400" width="100" height="100" style="--c:36;--r:2"/><rect x="3600" y="300" width="100" height="100" style="--c:36;--r:3"/><rect x="3600" y="200" width="100" height="100" style="--c:36;--r:4"/><rect x="3800" y="200" width="100" height="100" style="--c:38;--r:4"/><rect x="3900" y="500" width="100" height="100" style="--c:39;--r:1"/><rect x="3900" y="400" width="100" height="100" style="--c:39;--r:2"/><rect x="3900" y="300" width="100" height="100" style="--c:39;--r:3"/><rect x="3900" y="200" width="100" height="100" style="--c:39;--r:4"/><rect x="3900" y="100" width="100" height="100" style="--c:39;--r:5"/><rect x="3900" y="0" width="100" height="100" style="--c:39;--r:6"/><rect x="4000" y="600" width="100" height="100" style="--c:40;--r:0"/><rect x="4000" y="200" width="100" height="100" style="--c:40;--r:4"/><rect x="4100" y="600" width="100" height="100" style="--c:41;--r:0"/><rect x="4100" y="200" width="100" height="100" style="--c:41;--r:4"/><rect x="4200" y="500" width="100" height="100" style="--c:42;--r:1"/><rect class="peak" x="1100" y="0" width="100" height="100"/></svg>
+    </button>
+
+    <ul class="nav-links">
+      <li><button type="button" class="nav-item" data-view="home">
+        Streams <span class="badge hidden" id="b-live"></span>
+      </button></li>
+      <li><button type="button" class="nav-item" data-view="review">
+        Clips <span class="badge hidden" id="b-review"></span>
+      </button></li>
+      <li><button type="button" class="nav-item" data-view="editor">
+        Live Studio
+      </button></li>
+    </ul>
+
+    <div class="header-right">
+      <button type="button" class="nav-item hdr-icon" data-view="bots" title="Jobs" aria-label="Jobs">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
+        <span class="badge green hidden" id="b-bots"></span>
+      </button>
+      <button type="button" class="nav-item hdr-icon" data-view="settings" title="Settings" aria-label="Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </button>
+      <button type="button" class="theme-btn" id="theme-toggle" aria-label="Switch color theme" title="Theme">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" id="theme-icon">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </button>
+      <button type="button" class="menu-toggle" popovertarget="site-menu" aria-label="Menu">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        Menu
+      </button>
+      <ul id="site-menu" popover="auto">
+        <li><button type="button" class="nav-item" data-view="home" style="width:100%">Streams</button></li>
+        <li><button type="button" class="nav-item" data-view="review" style="width:100%">Clips</button></li>
+        <li><button type="button" class="nav-item" data-view="editor" style="width:100%">Live Studio</button></li>
+        <li><button type="button" class="nav-item" data-view="bots" style="width:100%">Jobs</button></li>
+        <li><button type="button" class="nav-item" data-view="settings" style="width:100%">Settings</button></li>
+      </ul>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <!-- STREAMS: your channels (left; drag its edge to resize, fold it to pictures) + Discover (search Twitch
+       and Kick, or paste a link; nothing shows until you search) -->
+  <section data-view="home" class="streams">
+    <aside class="chan-side" id="chan-side" aria-label="Your channels">
+      <div class="cs-head">
+        <span class="cs-title">Channels</span>
+        <button type="button" class="cs-icon" id="cs-refresh" title="Check your channels now" aria-label="Check your channels now">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg>
+        </button>
+        <button type="button" class="cs-icon" id="cs-toggle" aria-expanded="true" aria-controls="chan-side" title="Narrow the list" aria-label="Narrow the channel list">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg>
+        </button>
+      </div>
+      <div class="cs-list" id="cs-list"></div>
+      <div class="cs-foot">
+        <button type="button" class="cs-add" id="cs-add" aria-expanded="false" aria-controls="cs-form" title="Follow a channel">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg><span>Add channel</span>
+        </button>
+        <form class="cs-form hidden" id="cs-form">
+          <input type="text" id="cs-q" placeholder="Twitch or Kick channel link" aria-label="Twitch or Kick channel link" autocomplete="off" autocapitalize="none" spellcheck="false">
+          <button type="submit" class="btn small primary" id="cs-follow">Follow</button>
+        </form>
+      </div>
+      <div class="cs-grip" id="cs-grip" role="separator" aria-orientation="vertical" aria-label="Channel list width" aria-controls="chan-side" tabindex="0" title="Drag to resize. Double-click to reset."></div>
+    </aside>
+
+    <div class="disc" id="disc">
+      <div class="disc-top">
+        <h1 class="disc-title">Discover</h1>
+        <form class="disc-form" id="disc-form" role="search" autocomplete="off">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+          <input type="text" id="disc-q" placeholder="Search streams or paste a link" aria-label="Search streams or paste a link" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search">
+          <button type="button" class="disc-clear hidden" id="disc-clear" title="Clear the search" aria-label="Clear the search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </form>
+        <div class="disc-plats" id="disc-plats" role="group" aria-label="Search on">
+          <button type="button" data-plat="twitch" aria-pressed="false">Twitch</button>
+          <button type="button" data-plat="kick" aria-pressed="false">Kick</button>
+          <button type="button" data-plat="tiktok" aria-pressed="false">TikTok</button>
+        </div>
+      </div>
+      <p class="visually-hidden" id="disc-status" role="status"></p>
+      <div class="disc-res" id="disc-res"></div>
+      <div class="cv" id="cv"></div>
+    </div>
+  </section>
+
+  <!-- JOBS / BOTS -->
+  <section data-view="bots" class="page-pad hidden">
+    <h1>Jobs</h1>
+    <form class="card row" id="jform" method="POST" action="/api/jobs">
+      <label for="jurl" style="width:100%;font-weight:600;font-size:13px;margin-bottom:-2px">Scan a stream</label>
+      <input type="text" id="jurl" name="video" placeholder="Stream or VOD link" autocorrect="off" autocapitalize="none" spellcheck="false" style="flex:1;min-width:260px" required>
+      <input type="text" id="jfrom" placeholder="Only from (optional)" aria-label="Look for moments only from this time" title="Look for moments only in part of the video, e.g. 5:34:02" style="width:170px">
+      <input type="text" id="jto" placeholder="to (optional)" aria-label="Look for moments only until this time" title="e.g. 7:39:02" style="width:130px">
+      <button type="submit" class="btn primary" id="jbtn">Start</button>
+    </form>
+    <form class="card row dropzone-card" id="uform" method="POST" action="/api/jobs/upload" enctype="multipart/form-data" style="margin-top:12px">
+      <div style="flex:1;min-width:240px">
+        <label for="ufile" style="font-weight:600;font-size:13px;display:block;margin-bottom:4px">Upload a recording</label>
+        <input type="file" id="ufile" name="file" accept=".mp4,.mkv,.mov,.webm,.flv,.ts,.m4v,.avi" aria-describedby="ufile-hint" required>
+        <div class="hint" id="ufile-hint">MP4, MKV, MOV or WebM</div>
+        <div class="meta tnum hidden" id="ufile-picked" style="margin-top:5px;color:var(--text);font-weight:600"></div>
+      </div>
+      <button type="submit" class="btn" id="ubtn">Upload</button>
+    </form>
+    <details class="card" style="margin-top:12px">
+      <summary style="font-weight:600;color:var(--text);font-size:13px">Clip a time range</summary>
+      <form class="row" id="mform" method="POST" action="/api/jobs/clip" style="margin-top:10px">
+        <input type="text" id="murl" name="video" placeholder="Stream or VOD link" autocorrect="off" autocapitalize="none" spellcheck="false" style="flex:2;min-width:220px" required>
+        <input type="text" id="mstart" name="start" placeholder="Start, e.g. 1:23:10" aria-label="Start time" style="width:170px" required>
+        <input type="text" id="mend" name="end" placeholder="End (optional)" aria-label="End time" style="width:160px">
+        <button type="submit" class="btn primary" id="mbtn">Clip</button>
+      </form>
+    </details>
+    <div id="jobs" style="display:grid;gap:12px;margin-top:16px"></div>
+  </section>
+
+  <!-- CLIPS GALLERY / REVIEW -->
+  <section data-view="review" class="page-pad hidden">
+    <h1 class="visually-hidden">Clips</h1>
+    <div class="rbar hidden" id="rbar">
+      <span class="meta tnum" id="r-count"></span>
+      <div class="sfx-cats" id="r-filters" style="margin-left:auto">
+        <button type="button" class="sfx-cat on" data-rfilt="all">All</button>
+        <button type="button" class="sfx-cat" data-rfilt="edited">Edited</button>
+        <button type="button" class="sfx-cat" data-rfilt="clean">Unedited</button>
+      </div>
+      <select id="r-chan" aria-label="Streamer" class="hidden"><option value="">All streamers</option></select>
+      <select id="r-sort" aria-label="Sort ready clips">
+        <option value="newest">Newest</option>
+        <option value="score">Best first</option>
+      </select>
+    </div>
+    <div class="rbulk hidden" id="rbulk">
+      <span style="font-weight:600;font-size:12.5px" class="tnum" id="r-sel-cnt">0 selected</span>
+      <button type="button" class="btn small" id="r-sel-all">Select all</button>
+      <button type="button" class="btn small hidden" id="r-sel-clear">Clear</button>
+      <button type="button" class="btn small" id="r-bulk-apply" disabled style="margin-left:auto" title="Give the selected clips a recipe, Auto edit or a subtitle style, then save them">Apply recipe</button>
+      <button type="button" class="btn small" id="r-bulk-merge" disabled title="Join the selected clips into one video">Merge</button>
+      <button type="button" class="btn small primary" id="r-bulk-dl" disabled>Download ZIP</button>
+      <button type="button" class="btn small danger" id="r-bulk-rej" disabled>Delete</button>
+    </div>
+    <div class="rgrid" id="rgrid"></div>
+  </section>
+
+  <!-- LIVE STUDIO (3-Pane Daylight Editorial Studio: Left Clip Rail | Center 9:16 Stage + Multi-Track Timeline | Right Inspector) -->
+  <section data-view="editor" class="hidden">
+    <div id="ed-live-announce" class="visually-hidden" aria-live="polite"></div>
+    <div id="ed-empty-overlay" class="studio-empty-overlay hidden">
+      <div class="studio-empty-card">
+        <svg width="36" height="36" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" style="color:var(--muted)">
+          <polygon points="8.5,5.5 23.8,6.5 27.5,19 16,27 5.2,21"/>
+          <line x1="8.5" y1="5.5" x2="15.8" y2="15.8"/>
+          <line x1="23.8" y1="6.5" x2="15.8" y2="15.8"/>
+          <line x1="27.5" y1="19" x2="15.8" y2="15.8"/>
+          <line x1="16" y1="27" x2="15.8" y2="15.8"/>
+          <line x1="5.2" y1="21" x2="15.8" y2="15.8"/>
+        </svg>
+        <div style="font-size:16px;font-weight:600;letter-spacing:-0.015em">No clips yet</div>
+        <div class="row" style="margin-top:6px;justify-content:center">
+          <button type="button" class="btn primary" data-nav="home">Generate</button>
+          <button type="button" class="btn" data-nav="bots">Upload</button>
+        </div>
+      </div>
+    </div>
+    <div class="studio-shell" id="ed-studio-shell">
+      <!-- Left Rail: Clips Queue with crisp JPEG posters & dark tabular badges -->
+      <aside class="studio-rail" aria-label="Clips queue">
+        <div class="spread" style="align-items:center;padding:0 2px">
+          <b style="font-size:12px;color:var(--muted);font-weight:600">Clips</b>
+          <button type="button" class="btn small" id="ed-back">All clips</button>
+        </div>
+        <div id="ed-rail-list" style="display:flex;flex-direction:column;gap:9px"></div>
+      </aside>
+
+      <!-- Center Workspace: Warm Stone Stage + 9:16 Phone Canvas + Multi-Track Waveform Deck -->
+      <div class="studio-center">
+        <div class="studio-center-top">
+          <div class="ed-title-wrap">
+            <input type="text" id="ed-title-input" class="ed-title-input" maxlength="100" value="" aria-label="Clip title" placeholder="Clip title…">
+            <div class="ed-title-opts" id="ed-title-opts" aria-label="Title ideas"></div>
+            <div class="meta tnum" id="ed-meta" style="font-size:11.5px"></div>
+          </div>
+          <div class="row" style="gap:6px">
+            <div class="ed-mode-seg" role="group" aria-label="Preview mode">
+              <button type="button" id="ed-mode-preview" class="on" title="Your changes, before saving">Preview</button>
+              <button type="button" id="ed-mode-final" title="Last saved version">Final</button>
+            </div>
+            <button type="button" class="btn small ed-icon-btn" id="ed-undo" disabled title="Undo (Ctrl+Z)" aria-label="Undo"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+            <button type="button" class="btn small ed-icon-btn" id="ed-redo" disabled title="Redo (Ctrl+Y)" aria-label="Redo"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+            <button type="button" class="btn small ed-keys-btn" id="ed-keys-open" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M7.5 14h9"/></svg></button>
+          </div>
+        </div>
+
+        <div class="ed-stage-wrap">
+          <div class="ed-stage" id="ed-stage" title="Click to play or pause">
+            <video id="ed-video" playsinline preload="auto"></video>
+            <div class="ed-stage-loading" aria-hidden="true"><span class="spin"></span><span id="ed-loading-text">Loading clip…</span></div>
+            <div class="ed-hit-flash" id="ed-hit-flash"></div>
+            <div class="ed-hit-scan" id="ed-hit-scan"></div>
+            <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="fc-rgbsplit" color-interpolation-filters="sRGB">
+              <feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/>
+              <feOffset in="r" dx="-5" dy="0" result="ro"/>
+              <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" result="gb"/>
+              <feOffset in="gb" dx="5" dy="0" result="gbo"/>
+              <feBlend in="ro" in2="gbo" mode="screen"/></filter></svg>
+            <div class="ed-text-layer" id="ed-text-layer"></div>
+            <div class="ed-cap-sample hidden" id="ed-cap-sample" aria-hidden="true"></div>
+            <div class="ed-cap-guide hidden" id="ed-cap-guide"><span>Subtitles</span></div>
+            <div class="ed-cropbox" id="ed-cropbox" tabindex="0" role="button" aria-label="Zoom crop frame handle. Drag or use arrow keys to move.">
+              <div class="ed-crop-grid"></div>
+              <span class="ed-crop-tag" id="ed-crop-tag">1.45x</span>
+              <div class="ed-ch nw" data-handle="nw"></div>
+              <div class="ed-ch ne" data-handle="ne"></div>
+              <div class="ed-ch sw" data-handle="sw"></div>
+              <div class="ed-ch se" data-handle="se"></div>
+            </div>
+            <div class="ed-safe hidden" id="ed-safe" aria-hidden="true">
+              <i class="sz-top"><b>Top bar</b></i>
+              <i class="sz-right"><b>Buttons</b></i>
+              <i class="sz-bottom"><b>Caption · name · music</b></i>
+            </div>
+            <div class="ed-hud">
+              <button type="button" class="ed-chip ed-safe-btn" id="ed-safe-btn" aria-pressed="false" title="Show where TikTok, Shorts and Reels put their buttons and text">Safe zones</button>
+              <span class="ed-chip" id="ed-target-chip">Frame zoom</span>
+              <span class="ed-chip hidden" id="ed-live-badge"></span>
+              <span class="ed-chip stale hidden" id="ed-stale-chip" title="The preview still shows the old look. Press Save to remake the clip with it."></span>
+            </div>
+            <button type="button" class="ed-stage-play-fab" id="ed-stage-play" title="Play / Pause (Space)" aria-label="Play or pause preview">
+              <svg viewBox="0 0 24 24" fill="currentColor" id="ed-stage-play-icon"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+          </div>
+          <div class="ed-crop-hint">
+            <button type="button" class="btn small hidden" id="ed-new-zoom-mode">+ New Zoom</button>
+          </div>
+          <div class="ed-auto-strip hidden" id="ed-auto-strip" role="status" aria-live="polite"></div>
+          <div class="ed-selbar hidden" id="ed-selbar" role="toolbar" aria-label="Selected effect"></div>
+        </div>
+
+        <!-- Floating Bottom Multi-Track Waveform Deck -->
+        <div class="ed-timeline">
+          <div class="ed-deck-bar">
+            <span class="ed-time tnum" id="ed-time">0:00.0 / 0:30</span>
+            <div class="ed-transport">
+              <button type="button" class="icon-btn" id="ed-back-step" title="Back 0.5s (←)" aria-label="Back 0.5 seconds">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+              </button>
+              <button type="button" class="icon-btn play-main" id="ed-play" title="Play / Pause (Space)" aria-label="Play or pause">
+                <svg viewBox="0 0 24 24" fill="currentColor" id="ed-play-icon"><path d="M8 5v14l11-7z"/></svg>
+              </button>
+              <button type="button" class="icon-btn" id="ed-fwd-step" title="Forward 0.5s (→)" aria-label="Forward 0.5 seconds">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+              </button>
+              <button type="button" class="icon-btn ed-toggle" id="ed-loop" aria-pressed="false" title="Loop: play the selected effect, or the clip, again and again (Shift+L)" aria-label="Loop playback">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg>
+              </button>
+              <button type="button" class="icon-btn ed-toggle" id="ed-scrub-snd" aria-pressed="true" title="Hear the sound while dragging the playhead" aria-label="Sound while scrubbing">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h2l2-5 3 10 3-14 3 12 2-3h3"/></svg>
+              </button>
+            </div>
+            <div class="ed-deck-right">
+              <span class="ed-trim-info hidden" id="ed-trim-info">
+                <span class="tnum" id="ed-trim-lbl"></span>
+                <button type="button" class="ed-link-btn" id="ed-trim-reset" title="Use the whole clip again">Reset</button>
+              </span>
+              <button type="button" class="btn small primary" id="ed-polish" data-auto-edit title="Zooms, sounds and more on the loud moments (P)">Auto edit</button>
+              <button type="button" class="btn small danger" id="ed-reset-fx" title="Remove all zooms, sounds, texts, speed changes and cuts (Undo brings them back)">Remove effects</button>
+              <span class="ed-tl-zoom" role="group" aria-label="Timeline zoom">
+                <button type="button" class="icon-btn" id="ed-tlz-out" title="Zoom the timeline out (Ctrl + mouse wheel)" aria-label="Zoom the timeline out">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M8 11h6M16 16l4 4"/></svg>
+                </button>
+                <button type="button" class="icon-btn" id="ed-tlz-in" title="Zoom the timeline in (Ctrl + mouse wheel)" aria-label="Zoom the timeline in">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M8 11h6M11 8v6M16 16l4 4"/></svg>
+                </button>
+                <button type="button" class="ed-link-btn hidden" id="ed-tlz-fit" title="Show the whole clip">Fit</button>
+                <input type="range" id="ed-tlz" min="1" max="12" step="0.25" value="1" aria-label="Timeline zoom" hidden>
+              </span>
+              <button type="button" class="hidden" id="ed-trim-in" tabindex="-1" aria-hidden="true">Start</button>
+              <button type="button" class="hidden" id="ed-trim-out" tabindex="-1" aria-hidden="true">End</button>
+            </div>
+          </div>
+          <div class="ed-tl-scroll" id="ed-tl-scroll">
+            <div class="ed-tl-inner" id="ed-tl-inner">
+              <div class="ed-ruler" id="ed-ruler" aria-hidden="true"></div>
+              <div class="ed-markers" id="ed-markers" title="Drag to scrub"></div>
+              <div class="ed-cue-lanes" id="ed-cue-lanes" title="Drag an effect to move it, drag its right edge to make it longer"></div>
+            </div>
+          </div>
+          <audio id="ed-music-audio" preload="auto" hidden></audio>
+          <input type="range" id="ed-scrub" min="0" max="30" step="0.02" value="0" aria-label="Clip playback timeline" class="hidden">
+        </div>
+      </div>
+
+      <!-- Right Inspector: Minimalist Tabs + Scrollable Controls + Sticky Export Footer -->
+      <aside class="studio-inspector" aria-label="Inspector controls">
+        <div class="inspector-top">
+          <div class="ed-insp-head">
+            <form class="ed-cmd" id="ed-cmd-form" autocomplete="off" role="search">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 19 9-9"/><path d="M15 4v2M19 8h2M18.5 5.5 17 7M13 4.5l.5 1.5M20 11l-1.5.5"/></svg>
+              <input type="text" id="ed-cmd" maxlength="120" placeholder="Type what you want: shorter, more zooms…" aria-label="Type what you want the editor to do" spellcheck="false">
+            </form>
+            <div class="seg-pill ed-ui-seg" role="group" aria-label="How many tools to show">
+              <button type="button" data-ui="simple" title="Only what you need for a quick clip">Simple</button>
+              <button type="button" data-ui="full" title="Every tool">All tools</button>
+            </div>
+          </div>
+          <div class="ed-tabs" role="tablist" aria-label="Inspector tabs">
+            <button type="button" role="tab" id="ed-tab-subs" aria-selected="true" data-ed-tab="subs">Look</button>
+            <button type="button" role="tab" id="ed-tab-caps" aria-selected="false" data-ed-tab="caps">Subtitles</button>
+            <button type="button" role="tab" id="ed-tab-fx" aria-selected="false" data-ed-tab="fx">Text</button>
+            <button type="button" role="tab" id="ed-tab-sfx" aria-selected="false" data-ed-tab="sfx">Sound</button>
+          </div>
+        </div>
+
+        <div class="inspector-scroll">
+          <div class="ed-simple hidden" id="ed-simple">
+            <div class="insp-section">
+              <div class="insp-sec-title" title="One tap sets subtitles, colours, zooms and sounds"><span>Recipes</span></div>
+              <div class="rcp-grid" data-rcp-grid></div>
+              <label class="toggle rcp-chan hidden"><span data-rcp-chan-lbl>Use it for every new clip from this channel</span>
+                <input type="checkbox" data-rcp-chan><span class="sw"></span></label>
+            </div>
+            <button type="button" class="btn primary ed-simple-auto" data-auto-edit title="Zooms, sounds and more on the loud moments (P)">Auto edit</button>
+            <div class="insp-section">
+              <label class="toggle"><span>Subtitles</span><input type="checkbox" id="ed-s-caps-on" checked><span class="sw"></span></label>
+              <div class="style-grid" data-cstyle-grid></div>
+              <div class="seg-pill ed-clayout-seg" role="group" aria-label="Words at a time">
+                <button type="button" data-clayout="word">1 word</button>
+                <button type="button" data-clayout="short">2-3 words</button>
+                <button type="button" data-clayout="line">Full line</button>
+              </div>
+            </div>
+            <div class="ed-simple-tip meta">Trim: drag the white edges at both ends of the timeline. Press Save when it looks right.</div>
+            <button type="button" class="ed-link-btn" data-ui="full" style="align-self:flex-start">Show all tools</button>
+          </div>
+          <div class="ed-panels">
+            <!-- Sound -->
+            <div role="tabpanel" id="ed-panel-sfx" aria-labelledby="ed-tab-sfx" hidden="until-found">
+              <div class="ed-panel-inner">
+                <div class="insp-section">
+                  <label class="toggle">
+                    <span>Clean voice + steady loudness</span>
+                    <input type="checkbox" id="ed-clean-audio" checked><span class="sw"></span>
+                  </label>
+                  <div class="meta" style="font-size:11px;line-height:1.4">Takes out hiss and hum and plays at the same loudness as other phone videos. On Save.</div>
+                </div>
+                <div class="insp-section" id="ed-music-card">
+                  <div class="insp-sec-title"><span>Music</span></div>
+                  <div class="mus-row">
+                    <select id="ed-music-sel" aria-label="Background song"><option value="">No music</option></select>
+                    <button type="button" class="btn small hidden" id="ed-music-del" title="Delete this song from your library">Delete</button>
+                  </div>
+                  <div id="ed-music-opts" class="hidden" style="display:flex;flex-direction:column;gap:10px">
+                    <div class="insp-field">
+                      <div class="insp-head"><label for="ed-music-vol">Music volume</label><b id="ed-music-vol-val">35%</b></div>
+                      <input type="range" id="ed-music-vol" min="0" max="1.5" step="0.05" value="0.35">
+                    </div>
+                    <div class="insp-field">
+                      <div class="insp-head"><label for="ed-music-off">Start the song at</label><b id="ed-music-off-val">0:00</b></div>
+                      <input type="range" id="ed-music-off" min="0" max="180" step="1" value="0">
+                    </div>
+                    <label class="toggle">
+                      <span>Quieter while people talk</span>
+                      <input type="checkbox" id="ed-music-duck" checked><span class="sw"></span>
+                    </label>
+                    <div class="spread" style="align-items:center">
+                      <span class="meta tnum" id="ed-beat-info">Finding the beat…</span>
+                      <button type="button" class="btn small" id="ed-beat-snap" disabled title="Move the zooms so each one lands on a beat of the song">Zooms on the beat</button>
+                    </div>
+                  </div>
+                  <form class="row" id="ed-music-upload" style="border-top:1px solid var(--line);padding-top:8px">
+                    <input type="file" id="ed-music-file" accept=".mp3,.wav,.m4a,.ogg,.aac,.flac" required style="font-size:11px;flex:1">
+                    <button type="submit" class="btn small" id="ed-music-upbtn">Add a song</button>
+                  </form>
+                  <div class="meta" style="font-size:11px;line-height:1.4">Use songs you have the rights to.</div>
+                  <div class="insp-field" style="border-top:1px solid var(--line);padding-top:8px">
+                    <div class="insp-head"><label for="ed-clip-vol">Clip's own sound</label><b id="ed-clip-vol-val">100%</b></div>
+                    <input type="range" id="ed-clip-vol" min="0" max="2" step="0.05" value="1">
+                  </div>
+                </div>
+
+                <div class="insp-section">
+                  <div class="insp-sec-title"><span>Quick sounds</span></div>
+                  <div class="pad-grid" id="ed-sfx-pads">
+                    <button type="button" class="pad-btn" data-pad-sfx="vine_boom"><span>Vine Boom</span></button>
+                    <button type="button" class="pad-btn" id="insp-quick-riser" data-pad-combo="prowler"><span>Riser + Zoom</span></button>
+                    <button type="button" class="pad-btn" data-pad-sfx="fast_whoosh"><span>Fast Whoosh</span></button>
+                    <button type="button" class="pad-btn" data-pad-sfx="cash_ding"><span>Cash Ding</span></button>
+                    <button type="button" class="pad-btn" data-pad-sfx="record_scratch"><span>Scratch</span></button>
+                    <button type="button" class="pad-btn" data-pad-sfx="sub_drop"><span>Bass Drop</span></button>
+                  </div>
+                  <button type="button" id="insp-quick-boom" class="hidden"></button>
+                </div>
+
+                <div>
+                  <div class="insp-sec-title" style="margin-bottom:7px">Added</div>
+                  <div id="ed-sfx-active" style="display:flex;flex-direction:column;gap:6px"></div>
+                </div>
+
+                <div class="insp-section">
+                  <div class="insp-sec-title"><span id="ed-sfx-lib-title">All sounds</span></div>
+                  <input type="text" id="ed-sfx-q" placeholder="Search sounds" aria-label="Search sounds" autocomplete="off" spellcheck="false">
+                  <div class="sfx-cats" id="ed-sfx-cats"></div>
+                  <div class="sfx-list" id="ed-sfx-list"></div>
+                  <form class="row" id="ed-sfx-upload" style="border-top:1px solid var(--line);padding-top:8px">
+                    <input type="file" id="ed-sfx-file" accept=".mp3,.wav,.m4a,.ogg,.webm,.flac,.aac,.zip" multiple required style="font-size:11px;flex:1">
+                    <button type="submit" class="btn small" id="ed-sfx-upbtn">Add your own</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+            <!-- Subtitles: the words on top, how they look below -->
+            <div role="tabpanel" id="ed-panel-caps" aria-labelledby="ed-tab-caps" hidden="until-found">
+              <div class="ed-panel-inner">
+                <div class="insp-section">
+                  <div class="insp-sec-title"><span>Subtitle text</span></div>
+                  <div class="sub-tools">
+                    <div class="sub-check" id="ed-sub-check"></div>
+                    <div class="spread" style="align-items:center">
+                      <span style="font-size:12.5px;font-weight:500">Timing</span>
+                      <div class="nudge-grp" role="group" aria-label="Move all subtitles earlier or later">
+                        <button type="button" class="btn small" data-sub-shift="-0.1" title="Subtitles appear 0.1 s earlier">Earlier</button>
+                        <span class="meta tnum" id="ed-sub-shift" style="min-width:44px;text-align:center">0.0 s</span>
+                        <button type="button" class="btn small" data-sub-shift="0.1" title="Subtitles appear 0.1 s later">Later</button>
+                      </div>
+                    </div>
+                    <div class="row">
+                      <input type="text" id="ed-find" placeholder="Find word" aria-label="Find in subtitles">
+                      <input type="text" id="ed-repl" placeholder="Replace with" aria-label="Replace with">
+                      <button type="button" class="btn small" id="ed-repl-btn">Replace</button>
+                    </div>
+                    <label class="sub-remember"><input type="checkbox" id="ed-repl-save"> Remember for future clips</label>
+                    <div class="row">
+                      <select id="ed-redo-lang" aria-label="Language spoken in the clip"><option value="">Detect automatically</option><option value="en">English</option><option value="es">Spanish</option><option value="pt">Portuguese</option><option value="fr">French</option><option value="de">German</option><option value="it">Italian</option><option value="nl">Dutch</option><option value="tr">Turkish</option><option value="pl">Polish</option><option value="ru">Russian</option><option value="uk">Ukrainian</option><option value="ar">Arabic</option><option value="hi">Hindi</option><option value="id">Indonesian</option><option value="vi">Vietnamese</option><option value="th">Thai</option><option value="ja">Japanese</option><option value="ko">Korean</option><option value="zh">Chinese</option><option value="sv">Swedish</option></select>
+                      <button type="button" class="btn small" id="ed-transcribe-btn" title="Listen to the clip again and write new subtitles">Redo subtitles</button>
+                    </div>
+                    <label class="sub-remember" title="Other languages are translated into English by Flickcut's offline AI model"><input type="checkbox" id="ed-redo-en"> Write them in English</label>
+                  </div>
+                  <div class="sub-wordtools">
+                    <button type="button" class="btn small" id="ed-word-mode" aria-pressed="false" title="Click words to cut them out of the video">Cut by words</button>
+                    <button type="button" class="btn small" id="ed-cut-fillers" title="Cut um, uh and similar sounds">Remove filler words</button>
+                    <button type="button" class="btn small" id="ed-cut-pauses2" title="Removes quiet gaps between sentences. Loud reactions and game sounds stay.">Remove pauses</button>
+                  </div>
+                  <div class="sub-wordbar hidden" id="ed-word-bar">
+                    <span class="meta" id="ed-word-sel">Click a word, Shift + click to pick a stretch</span>
+                    <button type="button" class="btn small danger" id="ed-word-cut" disabled title="Cut the picked words out of the video (Delete)">Cut</button>
+                    <button type="button" class="btn small" id="ed-word-keep" disabled title="Bring the picked words back">Bring back</button>
+                  </div>
+                  <div class="sub-list" id="ed-sub-list"></div>
+                </div>
+
+                <div class="insp-section">
+                  <div class="insp-sec-title"><span>Customize</span></div>
+                  <label class="toggle">
+                    <span>Subtitles</span>
+                    <input type="checkbox" id="ed-caps-on" checked><span class="sw"></span>
+                  </label>
+                  <div class="insp-sec-title" style="margin-top:2px">Subtitle style</div>
+                  <div class="style-grid" id="ed-cap-style-grid">
+                    <button type="button" class="style-card on" data-cstyle="classic"><span class="swatch" style="background:#FFE600"></span>Classic</button>
+                    <button type="button" class="style-card" data-cstyle="viral_pop"><span class="swatch" style="background:#39FF14"></span>Pop</button>
+                    <button type="button" class="style-card" data-cstyle="bold_fire"><span class="swatch" style="background:#FF6B00"></span>Fire</button>
+                    <button type="button" class="style-card" data-cstyle="clean_minimal"><span class="swatch" style="background:#38BDF8"></span>Minimal</button>
+                    <button type="button" class="style-card hidden" data-cstyle="mine" title="Your saved subtitle look"><span class="swatch" style="background:conic-gradient(#FFE600,#39FF14,#38BDF8,#FF6B00,#FFE600)"></span>My style</button>
+                  </div>
+                  <div class="spread" style="align-items:center">
+                    <span style="font-size:12.5px;font-weight:500">Words at a time</span>
+                    <div class="seg-pill ed-clayout-seg" role="group" aria-label="Words at a time">
+                      <button type="button" data-clayout="word" title="One big word at a time, each one pops in">1</button>
+                      <button type="button" data-clayout="short" title="Two or three words (the usual)">2-3</button>
+                      <button type="button" data-clayout="line" title="A whole line, smaller">Line</button>
+                    </div>
+                  </div>
+                  <label class="toggle">
+                    <span>Highlight key words</span>
+                    <input type="checkbox" id="ed-cap-kw"><span class="sw"></span>
+                  </label>
+                  <label class="toggle">
+                    <span>Emoji on key words</span>
+                    <input type="checkbox" id="ed-cap-emoji"><span class="sw"></span>
+                  </label>
+                  <button type="button" class="btn small" id="ed-cap-mine-save" title="Keep this subtitle look (style, words at a time, key words, size, height) as My style">Save as my style</button>
+                  <select id="ed-cap-style" class="hidden" aria-label="Caption Style">
+                    <option value="classic">Classic Bold (Yellow)</option>
+                    <option value="viral_pop">Viral Pop (Neon Green)</option>
+                    <option value="bold_fire">Bold Fire (Orange)</option>
+                    <option value="clean_minimal">Clean Minimal (Sky Blue)</option>
+                  </select>
+
+                  <div class="insp-field" style="padding-top:6px;border-top:1px solid var(--line)">
+                    <div class="insp-head"><label for="ed-cap-size-rng">Size</label><b id="ed-cap-size-val">100%</b></div>
+                    <input type="range" id="ed-cap-size-rng" min="60" max="160" step="2" value="100">
+                  </div>
+                  <div class="insp-field">
+                    <div class="insp-head"><label for="ed-cap-pos-rng">Height on screen</label><b id="ed-cap-pos-val">Default</b></div>
+                    <input type="range" id="ed-cap-pos-rng" min="-500" max="700" step="10" value="0" title="Right = higher, left = lower">
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Text -->
+            <div role="tabpanel" id="ed-panel-fx" aria-labelledby="ed-tab-fx" hidden="until-found">
+              <div class="ed-panel-inner">
+                <div class="insp-section">
+                  <div class="insp-sec-title">Text</div>
+                  <input type="text" id="ed-txt-in" maxlength="80" placeholder="On-screen text" aria-label="On-screen text">
+                  <div class="spread" style="align-items:center">
+                    <span class="meta" style="font-weight:600">Style</span>
+                    <div class="seg-pill" id="ed-txt-style-seg" role="group" aria-label="Text style">
+                      <button type="button" data-tstyle-val="impact" class="on">White</button>
+                      <button type="button" data-tstyle-val="yellow">Yellow</button>
+                      <button type="button" data-tstyle-val="banner">Banner</button>
+                      <button type="button" data-tstyle-val="pill">Pill</button>
+                    </div>
+                  </div>
+                  <div class="spread" style="align-items:center">
+                    <span class="meta" style="font-weight:600">Position</span>
+                    <div class="seg-pill" id="ed-txt-pos-seg" role="group" aria-label="Text position">
+                      <button type="button" data-tpos-val="top" class="on">Top</button>
+                      <button type="button" data-tpos-val="center">Middle</button>
+                      <button type="button" data-tpos-val="bottom">Bottom</button>
+                    </div>
+                  </div>
+                  <input type="hidden" id="ed-txt-style" value="impact">
+                  <input type="hidden" id="ed-txt-pos" value="top">
+                  <button type="button" class="btn small primary" id="ed-txt-add" style="width:100%">Add text</button>
+                </div>
+
+                <div class="insp-section">
+                  <div class="insp-sec-title"><span>Stickers</span></div>
+                  <div class="stk-grid" id="ed-stk-emoji" role="group" aria-label="Emoji stickers"></div>
+                  <div class="spread" style="align-items:center;margin-top:6px">
+                    <span class="meta" style="font-weight:600">Your images</span>
+                    <label class="btn small" for="ed-stk-file" style="cursor:pointer" title="PNG, JPG, WebP or animated GIF">Upload</label>
+                    <input type="file" id="ed-stk-file" accept=".png,.jpg,.jpeg,.webp,.gif,image/png,image/jpeg,image/webp,image/gif" hidden>
+                  </div>
+                  <div class="stk-mine" id="ed-stk-mine"></div>
+                </div>
+
+                <div class="insp-section">
+                  <div class="insp-sec-title">Presets</div>
+                  <div class="pad-grid" id="ed-txt-presets">
+                    <button type="button" class="pad-btn" data-tpreset="BRO IS COOKED" data-tstyle="impact" data-tpos="top"><span>BRO IS COOKED</span></button>
+                    <button type="button" class="pad-btn" data-tpreset="WAIT FOR IT..." data-tstyle="yellow" data-tpos="top"><span>WAIT FOR IT...</span></button>
+                    <button type="button" class="pad-btn" data-tpreset="NO WAY" data-tstyle="banner" data-tpos="top"><span>NO WAY</span></button>
+                    <button type="button" class="pad-btn" data-tpreset="W IN THE CHAT" data-tstyle="pill" data-tpos="top"><span>W IN THE CHAT</span></button>
+                    <span id="ed-txt-mine" style="display:contents"></span>
+                    <button type="button" class="pad-btn pad-add" id="ed-txt-preset-add" title="Save the text typed above (with its style and position) as your own preset"><span>+</span><small>Save as preset</small></button>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="insp-sec-title" style="margin-bottom:7px">Added</div>
+                  <div id="ed-txt-list" style="display:flex;flex-direction:column;gap:7px"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Look: layout, zoom, speed and cuts, colour -->
+            <div role="tabpanel" id="ed-panel-subs" aria-labelledby="ed-tab-subs">
+              <div class="ed-panel-inner">
+                <div class="insp-section">
+                  <div class="insp-sec-title" title="One tap sets subtitles, colours, zooms and sounds"><span>Recipes</span></div>
+                  <div class="rcp-grid" data-rcp-grid></div>
+                  <label class="toggle rcp-chan hidden"><span data-rcp-chan-lbl>Use it for every new clip from this channel</span>
+                    <input type="checkbox" data-rcp-chan><span class="sw"></span></label>
+                </div>
+                <div class="insp-section">
+                  <div class="insp-sec-title">Layout</div>
+                  <div class="cue-controls">
+                    <label for="ed-layout">Arrange as
+                      <select id="ed-layout"></select>
+                    </label>
+                    <label for="ed-split-bg">Background video
+                      <select id="ed-split-bg">
+                        <option value="">None</option>
+                      </select>
+                    </label>
+                  </div>
+                  <div id="ed-hook-wrap" class="hidden">
+                    <label for="ed-hook" style="font-size:12px;color:var(--muted);display:block;margin-bottom:3px">Headline box</label>
+                    <input type="text" id="ed-hook" maxlength="120" placeholder="None">
+                  </div>
+                  <div class="meta hidden" id="ed-legacy-note" style="font-size:11.5px;line-height:1.4">
+                    Reframing isn't available for this clip.
+                  </div>
+                </div>
+
+                <div data-look="zoom" class="insp-section">
+                  <div class="insp-sec-title">
+                    <span id="ed-zoom-active-lbl">Zoom</span>
+                    <button type="button" class="btn small" id="ed-center-target" style="padding:2px 7px;font-size:11px">Reset</button>
+                  </div>
+                  <div class="insp-field">
+                    <div class="insp-head"><label for="insp-scale">How close</label><b id="insp-scale-val">1.45x</b></div>
+                    <input type="range" id="insp-scale" min="1.10" max="2.20" step="0.05" value="1.45">
+                  </div>
+                  <div class="insp-field">
+                    <div class="insp-head"><label for="insp-hold">How long</label><b id="insp-hold-val">1.2s</b></div>
+                    <input type="range" id="insp-hold" min="0.2" max="5.0" step="0.1" value="1.2">
+                  </div>
+                  <div class="insp-field">
+                    <div class="insp-head"><label for="insp-smooth">Zoom in over</label><b id="insp-smooth-val">0.35s</b></div>
+                    <input type="range" id="insp-smooth" min="0.08" max="2.0" step="0.02" value="0.35">
+                  </div>
+                  <div class="insp-field">
+                    <div class="insp-head"><label for="insp-out">Zoom back out over</label><b id="insp-out-val">0.50s</b></div>
+                    <input type="range" id="insp-out" min="0.1" max="2.5" step="0.02" value="0.5">
+                  </div>
+                  <div class="spread" style="align-items:center">
+                    <span style="font-size:12.5px;font-weight:500">Motion</span>
+                    <div class="seg-pill" id="insp-ease-seg" role="group" aria-label="How the zoom moves">
+                      <button type="button" data-zease="smooth" class="on" title="Starts and ends softly">Smooth</button>
+                      <button type="button" data-zease="snap" title="Fast start, soft landing">Punch</button>
+                      <button type="button" data-zease="bounce" title="Overshoots a little and settles, like a spring">Bounce</button>
+                      <button type="button" data-zease="linear" title="Same speed the whole way">Steady</button>
+                    </div>
+                  </div>
+                  <div class="row" style="padding-top:2px">
+                    <button type="button" class="btn small primary" id="ed-combo-boom" style="flex:1" title="Zoom in with a boom sound, at the playhead">Zoom + boom</button>
+                    <button type="button" class="btn small" id="ed-add-zoom" style="flex:1" title="Add a zoom at the playhead">Add zoom here</button>
+                  </div>
+                </div>
+
+                <div data-look="zoom" class="insp-section">
+                  <div class="insp-sec-title">Automatic</div>
+                  <label class="toggle">
+                    <span>Zoom on big moment</span>
+                    <input type="checkbox" id="ed-peak-punch"><span class="sw"></span>
+                  </label>
+                  <label class="toggle">
+                    <span>Show zoom frame</span>
+                    <input type="checkbox" id="ed-crop-guide-on" checked><span class="sw"></span>
+                  </label>
+                  <div class="spread" style="align-items:center;padding-top:4px;border-top:1px solid var(--line)">
+                    <span style="font-size:12.5px;font-weight:500">Feel</span>
+                    <div class="seg-pill" role="group" aria-label="Zoom style presets">
+                      <button type="button" data-zpreset="smooth">Gentle</button>
+                      <button type="button" data-zpreset="custom">Snappy</button>
+                      <button type="button" data-zpreset="dramatic">Close-up</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div data-look="zoom" style="display:none">
+                  <button type="button" id="ed-combo-boom2"></button>
+                  <button type="button" id="ed-combo-prowler"></button>
+                  <button type="button" id="ed-add-boom"></button>
+                </div>
+
+                <div data-look="zoom">
+                  <div class="insp-sec-title" style="margin-bottom:7px">Zooms</div>
+                  <div id="ed-zoom-list" style="display:flex;flex-direction:column;gap:7px"></div>
+                </div>
+
+                <div data-look="hit" class="insp-section">
+                  <div class="insp-sec-title"><span>Hits</span></div>
+                  <div class="pad-grid" id="ed-hit-presets">
+                    <button type="button" class="pad-btn" data-hit="shake" title="The picture shakes and settles"><span>Shake</span><small>0.6s</small></button>
+                    <button type="button" class="pad-btn" data-hit="flash" title="A quick white flash"><span>Flash</span><small>0.25s</small></button>
+                    <button type="button" class="pad-btn" data-hit="shakeflash" title="Flash and shake together, for the big moment"><span>Both</span><small>0.6s</small></button>
+                    <button type="button" class="pad-btn" data-hit="glitch" title="Jumpy digital glitch with a colour split"><span>Glitch</span><small>0.5s</small></button>
+                    <button type="button" class="pad-btn" data-hit="rgb" title="Red and blue drift apart"><span>RGB split</span><small>1.0s</small></button>
+                    <button type="button" class="pad-btn" data-hit="blur" title="The picture goes soft"><span>Blur</span><small>1.0s</small></button>
+                    <button type="button" class="pad-btn" data-hit="vhs" title="Old tape look: grain, colour bleed, scan lines"><span>VHS</span><small>2.0s</small></button>
+                    <button type="button" class="pad-btn" data-hit="impact" title="One hard hit that dies away fast"><span>Impact</span><small>0.4s</small></button>
+                    <button type="button" class="pad-btn" data-hit="handheld" title="Slow, small drift, like a camera held in the hand"><span>Handheld</span><small>3.0s</small></button>
+                  </div>
+                  <div id="ed-hit-list" style="display:flex;flex-direction:column;gap:7px;margin-top:7px"></div>
+                </div>
+
+                <div data-look="speed" class="insp-section">
+                  <div class="insp-sec-title"><span>Speed</span></div>
+                  <div class="pad-grid" id="ed-spd-presets">
+                    <button type="button" class="pad-btn" data-spreset="0.5" data-sdur="2.0"><span>0.5x</span><small>2.0s</small></button>
+                    <button type="button" class="pad-btn" data-spreset="0.65" data-sdur="2.2"><span>0.65x</span><small>2.2s</small></button>
+                    <button type="button" class="pad-btn" data-spreset="1.5" data-sdur="2.5"><span>1.5x</span><small>2.5s</small></button>
+                    <button type="button" class="pad-btn" data-spreset="2.0" data-sdur="2.5"><span>2x</span><small>2.5s</small></button>
+                    <button type="button" class="pad-btn" data-velocity="1" title="Slow motion into the moment, then a fast burst out of it"><span>Velocity</span><small>0.5x → 2x</small></button>
+                    <button type="button" class="pad-btn" data-freeze="1" title="Hold the picture still at the playhead while the moment sinks in"><span>Freeze</span><small>1.0s</small></button>
+                    <button type="button" class="pad-btn" data-ramp="montage" title="Fast before and after, normal speed at the playhead"><span>Montage</span><small>1.6x · 1x</small></button>
+                    <button type="button" class="pad-btn" data-ramp="hero" title="Speeds up, slows right down at the playhead, speeds up again"><span>Hero</span><small>1.5x · 0.5x</small></button>
+                    <button type="button" class="pad-btn" data-ramp="bullet" title="Very fast in, slow motion at the playhead, very fast out"><span>Bullet</span><small>2x · 0.5x</small></button>
+                  </div>
+                  <div id="ed-frz-list" style="display:flex;flex-direction:column;gap:7px;margin-top:7px"></div>
+                </div>
+                <div data-look="speed">
+                  <div class="insp-sec-title" style="margin-bottom:7px">Added</div>
+                  <div id="ed-spd-list" style="display:flex;flex-direction:column;gap:7px"></div>
+                </div>
+                <div data-look="speed" class="insp-section">
+                  <div class="insp-sec-title"><span>Cut</span><span class="meta tnum" id="ed-cut-total"></span></div>
+                  <div class="cut-tools">
+                    <button type="button" class="btn small" id="ed-cut-pauses" title="Removes quiet gaps between sentences. Loud reactions and game sounds stay.">Remove pauses</button>
+                    <button type="button" class="btn small" id="ed-cut-mark" title="Move the playhead, press once to start the cut and again to end it">Cut from here</button>
+                  </div>
+                  <div id="ed-cut-list" style="display:grid;gap:6px"></div>
+                </div>
+
+                <div class="insp-section" id="ed-color-card">
+                  <div class="insp-sec-title"><span>Color</span>
+                    <button type="button" class="btn small" id="ed-color-reset" style="padding:2px 7px;font-size:11px">Reset</button></div>
+                  <div class="flt-grid" id="ed-flt-grid" role="group" aria-label="Color filter">
+                    <button type="button" class="flt-card on" data-flt="none"><i></i>Original</button>
+                    <button type="button" class="flt-card" data-flt="vivid"><i style="filter:saturate(1.35) contrast(1.06)"></i>Vivid</button>
+                    <button type="button" class="flt-card" data-flt="punchy"><i style="filter:contrast(1.18) saturate(1.15)"></i>Punchy</button>
+                    <button type="button" class="flt-card" data-flt="warm"><i style="filter:sepia(.25) saturate(1.1)"></i>Warm</button>
+                    <button type="button" class="flt-card" data-flt="cool"><i style="filter:hue-rotate(-12deg) saturate(.95) brightness(1.02)"></i>Cool</button>
+                    <button type="button" class="flt-card" data-flt="vintage"><i style="filter:sepia(.45) contrast(.92)"></i>Vintage</button>
+                    <button type="button" class="flt-card" data-flt="bw"><i style="filter:grayscale(1) contrast(1.12)"></i>B&amp;W</button>
+                  </div>
+                  <div class="insp-field">
+                    <div class="insp-head"><label for="ed-adj-brightness">Brightness</label><b id="ed-adj-brightness-val">0</b></div>
+                    <input type="range" id="ed-adj-brightness" data-adj="brightness" min="-1" max="1" step="0.05" value="0">
+                  </div>
+                  <div class="insp-field">
+                    <div class="insp-head"><label for="ed-adj-contrast">Contrast</label><b id="ed-adj-contrast-val">0</b></div>
+                    <input type="range" id="ed-adj-contrast" data-adj="contrast" min="-1" max="1" step="0.05" value="0">
+                  </div>
+                  <div class="insp-field">
+                    <div class="insp-head"><label for="ed-adj-saturation">Saturation</label><b id="ed-adj-saturation-val">0</b></div>
+                    <input type="range" id="ed-adj-saturation" data-adj="saturation" min="-1" max="1" step="0.05" value="0">
+                  </div>
+                  <label class="toggle" style="padding-top:4px;border-top:1px solid var(--line)">
+                    <span>Fade in from black</span>
+                    <input type="checkbox" id="ed-fade-in"><span class="sw"></span>
+                  </label>
+                  <label class="toggle">
+                    <span>Fade out to black</span>
+                    <input type="checkbox" id="ed-fade-out"><span class="sw"></span>
+                  </label>
+                </div>
+
+                <div class="insp-section hidden" id="ed-cam-card">
+                  <div class="insp-sec-title"><span>Framing</span><span class="meta" id="ed-cam-badge">Auto</span></div>
+                  <div class="meta" id="ed-cam-sum" style="font-size:12px">Automatic</div>
+                  <button type="button" class="btn small" id="ed-frame-open" style="width:100%">Adjust framing</button>
+                </div>
+
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sticky Bottom Action Stack -->
+        <div class="inspector-footer">
+          <button type="button" class="btn primary" id="ed-apply" title="Make the clip with your changes (Ctrl+S)">Save changes</button>
+          <a class="btn" id="ed-download" href="#" download>Download</a>
+        </div>
+      </aside>
+    </div>
+    <dialog id="ed-frame-dlg" class="confirm-modal ed-frame-dlg" closedby="any" aria-labelledby="ed-frame-title">
+      <div class="spread" style="align-items:center">
+        <h2 class="confirm-title" id="ed-frame-title" style="margin:0">Framing</h2>
+        <form method="dialog"><button class="btn small primary" value="done">Done</button></form>
+      </div>
+      <p class="meta" style="margin:0;font-size:12.5px">Drag the boxes to reframe. Changes show after Save.</p>
+                  <div class="ed-cam-wrap" id="ed-cam-wrap" title="Red box: camera. White box: gameplay. Drag to reframe.">
+                    <img id="ed-cam-img" alt="Original stream frame">
+                    <div class="ed-game-box hidden" id="ed-game-box"><span class="ed-cam-tag" id="ed-game-tag">Gameplay</span></div>
+                    <div class="ed-cam-box" id="ed-cam-box">
+                      <span class="ed-cam-tag" id="ed-cam-tag">Camera</span>
+                      <div class="ed-ch nw" data-cam-handle="nw"></div>
+                      <div class="ed-ch ne" data-cam-handle="ne"></div>
+                      <div class="ed-ch sw" data-cam-handle="sw"></div>
+                      <div class="ed-ch se" data-cam-handle="se"></div>
+                    </div>
+                  </div>
+                  <label class="ed-frame-time" for="ed-frame-t">Frame
+                    <input type="range" id="ed-frame-t" min="0" max="30" step="0.5" value="0" aria-label="Which moment of the clip to show">
+                  </label>
+                  <div class="row" style="margin-top:6px">
+                    <span class="meta" id="ed-cam-status" style="flex:1">Automatic</span>
+                    <button type="button" class="btn small primary hidden" id="ed-addcam" title="Put the streamer's camera on top of the clip">Add camera</button>
+                    <button type="button" class="btn small" id="ed-nocam" title="Show only the gameplay">No camera</button>
+                    <button type="button" class="btn small hidden" id="ed-cam-reset">Reset</button>
+                  </div>
+    </dialog>
+    <dialog id="ed-keys-dlg" class="confirm-modal ed-keys-dlg" closedby="any" aria-labelledby="ed-keys-title">
+      <h2 class="confirm-title" id="ed-keys-title">Keyboard shortcuts</h2>
+      <dl class="ed-keys-grid">
+        <div class="ed-keys-sec">Watch</div>
+        <dt><kbd>Space</kbd></dt><dd>Play / pause</dd>
+        <dt><kbd>L</kbd></dt><dd>Play; press again for 2x, 4x</dd>
+        <dt><kbd>J</kbd></dt><dd>Play backwards; press again for 2x, 4x</dd>
+        <dt><kbd>K</kbd></dt><dd>Stop</dd>
+        <dt><kbd>Shift</kbd>+<kbd>L</kbd></dt><dd>Loop on / off (the selected effect, or the clip)</dd>
+        <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Back / forward 0.5 seconds</dd>
+        <dt><kbd>Shift</kbd>+<kbd>←</kbd> <kbd>→</kbd></dt><dd>Back / forward 0.1 seconds</dd>
+        <dt><kbd>,</kbd> <kbd>.</kbd></dt><dd>One frame back / forward</dd>
+        <dt><kbd>Home</kbd> <kbd>End</kbd></dt><dd>Go to the clip's start / end</dd>
+        <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Previous / next edit point (effects, trim, cuts)</dd>
+        <div class="ed-keys-sec">Timeline</div>
+        <dt><kbd>Ctrl</kbd> + drag</dt><dd>Snap to whole seconds (playhead, trim, effects)</dd>
+        <dt>Drag an effect</dt><dd>Clicks onto the playhead and other effects' edges</dd>
+        <dt><kbd>Alt</kbd> + drag</dt><dd>Move freely, no snapping</dd>
+        <dt><kbd>Ctrl</kbd> + wheel</dt><dd>Zoom the timeline in / out</dd>
+        <div class="ed-keys-sec">Edit</div>
+        <dt><kbd>I</kbd> <kbd>O</kbd></dt><dd>Start / end the clip here</dd>
+        <dt><kbd>Z</kbd></dt><dd>Add a zoom here</dd>
+        <dt><kbd>B</kbd></dt><dd>Add a boom sound here</dd>
+        <dt><kbd>P</kbd></dt><dd>Auto edit: zooms, sounds and more on the loud moments</dd>
+        <dt><kbd>/</kbd></dt><dd>Type what you want ("shorter", "more zooms", "no music")</dd>
+        <dt><kbd>S</kbd></dt><dd>Split the text or speed change under the playhead in two</dd>
+        <dt><kbd>Shift</kbd> + click</dt><dd>Select more than one effect</dd>
+        <dt><kbd>Ctrl</kbd>+<kbd>A</kbd></dt><dd>Select every effect</dd>
+        <dt><kbd>Delete</kbd></dt><dd>Remove the selected effects</dd>
+        <dt><kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>Ctrl</kbd>+<kbd>V</kbd></dt><dd>Copy the selected effects / paste them at the playhead</dd>
+        <dt><kbd>Ctrl</kbd>+<kbd>D</kbd></dt><dd>Duplicate the selected effects right after themselves</dd>
+        <dt><kbd>Esc</kbd></dt><dd>Unselect</dd>
+        <dt><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd></dt><dd>Undo / redo</dd>
+        <dt><kbd>Ctrl</kbd>+<kbd>S</kbd></dt><dd>Save changes</dd>
+        <dt><kbd>?</kbd></dt><dd>Show this list</dd>
+      </dl>
+      <form method="dialog" class="confirm-actions">
+        <button type="submit" value="close" class="btn small primary" autofocus>Got it</button>
+      </form>
+    </dialog>
+  </section>
+
+  <!-- PRICING & SETTINGS -->
+  <section data-view="settings" class="page-pad hidden">
+    <div class="set-head">
+      <h1>Settings</h1>
+      <span class="set-saved" id="set-saved" role="status" aria-live="polite"></span>
+    </div>
+    <div class="set-layout">
+      <nav class="set-nav" id="set-nav" aria-label="Settings sections">
+        <button type="button" data-sec="set-clips">Clipping</button>
+        <button type="button" data-sec="set-live">Live streams</button>
+        <button type="button" data-sec="set-subs">Subtitles</button>
+        <button type="button" data-sec="set-post">Titles &amp; posting</button>
+        <button type="button" data-sec="set-bg">Backgrounds</button>
+        <button type="button" data-sec="set-speed">Speed</button>
+        <button type="button" data-sec="set-about">About &amp; updates</button>
+        <button type="button" data-sec="desktop-app-controls">App</button>
+      </nav>
+
+      <div class="set-body" id="sform">
+        <section class="set-sec" id="set-clips" aria-labelledby="set-clips-h">
+          <h2 id="set-clips-h">Clipping</h2>
+          <div class="set-card">
+            <div class="set-row">
+              <div class="set-txt"><label for="s-HYPE_MIN_SCORE">How picky</label><p>How big a moment must be.</p></div>
+              <div class="set-ctl"><select id="s-HYPE_MIN_SCORE">
+                <option value="4.2">Only the best moments</option>
+                <option value="3.2">Balanced (recommended)</option>
+                <option value="2.8">More clips</option>
+                <option value="2.4">As many as possible</option>
+              </select></div>
+            </div>
+            <div class="set-row">
+              <div class="set-txt"><label for="s-MAX_CLIPS_PER_HOUR">Clips per stream hour</label></div>
+              <div class="set-ctl"><select id="s-MAX_CLIPS_PER_HOUR">
+                <option value="4">4</option>
+                <option value="6">6</option>
+                <option value="8">8 (recommended)</option>
+                <option value="12">12</option>
+                <option value="16">16</option>
+              </select></div>
+            </div>
+            <div class="set-row">
+              <div class="set-txt"><label for="s-COOLDOWN_SECONDS">Time between clips</label></div>
+              <div class="set-ctl"><select id="s-COOLDOWN_SECONDS">
+                <option value="60">At least 1 minute</option>
+                <option value="90">At least 1.5 minutes</option>
+                <option value="180">At least 3 minutes</option>
+                <option value="300">At least 5 minutes</option>
+              </select></div>
+            </div>
+            <div class="set-row">
+              <div class="set-txt"><label for="s-CLIP_LENGTH">Clip length</label></div>
+              <div class="set-ctl"><select id="s-CLIP_LENGTH" name="CLIP_LENGTH">
+                <option value="short">Short · 15–45 s</option>
+                <option value="standard">Standard · 20–60 s</option>
+              </select></div>
+            </div>
+            <div class="set-row">
+              <div class="set-txt"><label for="s-EFFECTS_MODE">Automatic effects</label><p>On the big moment.</p></div>
+              <div class="set-ctl"><select id="s-EFFECTS_MODE" name="EFFECTS_MODE">
+                <option value="off">None</option>
+                <option value="zoom">Zoom</option>
+                <option value="viral">Zoom and sound</option>
+              </select></div>
+            </div>
+            <div class="set-row" id="f-taste">
+              <div class="set-txt"><label>Learns what you like</label><p id="taste-note">Clips you download, post or edit count as a yes. Clips you delete without downloading count as a no.</p></div>
+              <div class="set-ctl"><button type="button" class="btn small" id="taste-reset" hidden>Forget</button></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="set-sec" id="set-live" aria-labelledby="set-live-h">
+          <h2 id="set-live-h">Live streams</h2>
+          <div class="set-card">
+            <div class="set-row" id="f-clipkey">
+              <div class="set-txt"><label for="s-CLIP_SHORTCUT">Clip shortcut <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>C</kbd></label>
+                <p>Works from any window.</p><p class="set-warn hidden" id="clipkey-note"></p></div>
+              <div class="set-ctl"><select id="s-CLIP_SHORTCUT">
+                <option value="60">Last 60 seconds</option>
+                <option value="30">Last 30 seconds</option>
+                <option value="off">Off</option>
+              </select></div>
+            </div>
+            <div class="set-row">
+              <div class="set-txt"><label for="s-MAX_LIVE_JOBS">Streams clipped at the same time</label><p>More uses more internet and CPU.</p></div>
+              <div class="set-ctl"><select id="s-MAX_LIVE_JOBS">
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3 (recommended)</option>
+                <option value="4">4</option>
+                <option value="6">6</option>
+                <option value="8">8</option>
+              </select></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="set-sec" id="set-subs" aria-labelledby="set-subs-h">
+          <h2 id="set-subs-h">Subtitles</h2>
+          <div class="set-card">
+            <div class="set-row">
+              <div class="set-txt"><label for="s-CAPTION_STYLE">Style</label></div>
+              <div class="set-ctl"><select id="s-CAPTION_STYLE" name="CAPTION_STYLE">
+                <option value="classic">Classic (yellow)</option>
+                <option value="viral_pop">Pop (green)</option>
+                <option value="bold_fire">Fire (orange)</option>
+                <option value="clean_minimal">Minimal (blue)</option>
+              </select></div>
+            </div>
+            <div class="set-row">
+              <div class="set-txt"><label for="s-CAPTION_LANGUAGE">Language</label></div>
+              <div class="set-ctl"><select id="s-CAPTION_LANGUAGE">
+                <option value="">Detect automatically</option>
+                <option value="en">English</option>
+                <option value="tr">Turkish (Türkçe)</option>
+                <option value="zh">Chinese (Traditional)</option>
+                <option value="es">Spanish (Español)</option>
+                <option value="pt">Portuguese (Português)</option>
+                <option value="fr">French (Français)</option>
+                <option value="de">German (Deutsch)</option>
+                <option value="nl">Dutch (Nederlands)</option>
+                <option value="it">Italian (Italiano)</option>
+                <option value="pl">Polish (Polski)</option>
+                <option value="ru">Russian (Русский)</option>
+                <option value="uk">Ukrainian (Українська)</option>
+                <option value="ja">Japanese (日本語)</option>
+                <option value="ko">Korean (한국어)</option>
+                <option value="id">Indonesian (Bahasa Indonesia)</option>
+                <option value="vi">Vietnamese (Tiếng Việt)</option>
+                <option value="el">Greek (Ελληνικά)</option>
+              </select></div>
+            </div>
+            <label class="set-row toggle">
+              <span class="set-txt"><span class="set-lbl">English captions</span><span class="set-desc">Clips in other languages get English subtitles and titles, translated by the offline AI model.</span></span>
+              <input type="checkbox" id="s-CAPTIONS_ENGLISH"><span class="sw"></span>
+            </label>
+            <div class="set-row">
+              <div class="set-txt"><label for="s-CAPTION_MODEL">Accuracy</label><p>Faster suits older PCs.</p></div>
+              <div class="set-ctl"><select id="s-CAPTION_MODEL" name="CAPTION_MODEL">
+                <option value="large-v3-turbo">Most accurate</option>
+                <option value="small">Faster</option>
+              </select></div>
+            </div>
+            <div class="set-row set-row-wide">
+              <div class="set-txt"><label for="s-CUSTOM_VOCAB">Words to always get right</label><p>Names, games, slang. Comma-separated.</p></div>
+              <div class="set-ctl"><input type="text" id="s-CUSTOM_VOCAB" name="CUSTOM_VOCAB" placeholder="e.g. your name, Valorant, gg" autocorrect="off" autocapitalize="none" spellcheck="false"></div>
+            </div>
+            <div class="set-row set-row-wide">
+              <div class="set-txt"><label for="s-CAPTION_FIXES">Remembered corrections</label><p>One per line: wrong =&gt; right</p></div>
+              <div class="set-ctl"><textarea id="s-CAPTION_FIXES" name="CAPTION_FIXES" rows="3" placeholder="val rant => Valorant" autocorrect="off" autocapitalize="none" spellcheck="false"></textarea></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="set-sec" id="set-post" aria-labelledby="set-post-h">
+          <h2 id="set-post-h">Titles &amp; posting</h2>
+          <div class="set-card">
+            <label class="set-row toggle">
+              <span class="set-txt"><span class="set-lbl">Viewer-style titles</span><span class="set-desc">Written by an AI model on your computer, sometimes from the best line in the clip. Check them before you post.</span></span>
+              <input type="checkbox" id="s-SMART_TITLES"><span class="sw"></span>
+            </label>
+            <label class="set-row toggle">
+              <span class="set-txt"><span class="set-lbl">Headline on gameplay clips</span><span class="set-desc">Title box on clips without a camera.</span></span>
+              <input type="checkbox" id="s-HOOK_ENABLED"><span class="sw"></span>
+            </label>
+            <label class="set-row toggle">
+              <span class="set-txt"><span class="set-lbl">Full screen gameplay</span><span class="set-desc">On clips without a camera, the game fills the whole screen. Change it per clip in Live Studio.</span></span>
+              <input type="checkbox" id="s-GAMEPLAY_FULLSCREEN"><span class="sw"></span>
+            </label>
+            <label class="set-row toggle">
+              <span class="set-txt"><span class="set-lbl">Start with the peak</span><span class="set-desc">Opens with the best 1-2 seconds, then plays from the start.</span></span>
+              <input type="checkbox" id="s-COLD_OPEN"><span class="sw"></span>
+            </label>
+            <label class="set-row toggle">
+              <span class="set-txt"><span class="set-lbl">Credit the original stream</span><span class="set-desc">Source link in the description.</span></span>
+              <input type="checkbox" id="s-CREDIT_SOURCE"><span class="sw"></span>
+            </label>
+            <div class="set-row set-row-wide">
+              <div class="set-txt"><label for="s-PROMO_TEXT">Description</label><p>Added to every clip.</p></div>
+              <div class="set-ctl"><textarea id="s-PROMO_TEXT" rows="3"></textarea></div>
+            </div>
+            <details class="set-more">
+              <summary>Backup titles</summary>
+              <p class="set-desc">Used when nobody says anything quotable. One per line.</p>
+              <div class="set-row set-row-wide">
+                <div class="set-txt"><label for="s-HYPE_TITLES">English</label></div>
+                <div class="set-ctl"><textarea id="s-HYPE_TITLES" rows="4"></textarea></div>
+              </div>
+              <div class="set-row set-row-wide">
+                <div class="set-txt"><label for="s-HYPE_TITLES_ZH">Chinese</label></div>
+                <div class="set-ctl"><textarea id="s-HYPE_TITLES_ZH" rows="4"></textarea></div>
+              </div>
+            </details>
+          </div>
+        </section>
+
+        <section class="set-sec" id="set-bg" aria-labelledby="set-bg-h">
+          <h2 id="set-bg-h">Backgrounds</h2>
+          <div class="set-card">
+            <div class="set-row">
+              <div class="set-txt"><label for="s-SPLIT_BG_VIDEO">Background video</label><p>Bottom half of clips.</p></div>
+              <div class="set-ctl"><select id="s-SPLIT_BG_VIDEO" name="SPLIT_BG_VIDEO">
+                <option value="">None</option>
+              </select></div>
+            </div>
+            <div class="set-row set-row-wide">
+              <div class="set-txt"><span class="set-lbl">Your background videos</span><p>MP4, WebM, MOV or MKV.</p></div>
+              <div class="set-ctl">
+                <form class="row" id="bg-upload-form">
+                  <input type="file" id="bg-file" accept=".mp4,.webm,.mov,.mkv" style="flex:1;min-width:200px" required>
+                  <button type="submit" class="btn small primary" id="bg-upbtn">Upload</button>
+                </form>
+                <div id="bg-list" class="row" style="margin-top:8px"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="set-sec" id="set-speed" aria-labelledby="gpu-h">
+          <h2 id="gpu-h">Speed</h2>
+          <div class="set-card">
+            <div class="set-row">
+              <div class="set-txt"><label for="s-PERFORMANCE_MODE">Performance</label><p>Light keeps games smooth while it clips. Max clips fastest.</p></div>
+              <div class="set-ctl"><select id="s-PERFORMANCE_MODE" name="PERFORMANCE_MODE">
+                <option value="light">Light · play while it clips</option>
+                <option value="balanced">Balanced</option>
+                <option value="max">Max · fastest</option>
+              </select></div>
+            </div>
+          </div>
+          <div class="card hidden" id="gpucard"></div>
+        </section>
+
+        <section class="set-sec" id="set-about" aria-labelledby="upd-h">
+          <h2 id="upd-h" class="hidden">About &amp; updates</h2>
+          <div class="card hidden" id="updcard"></div>
+          <div class="muted legal-links" id="set-legal-links" style="margin-top:8px"><a href="/static/legal/terms.html" target="_blank" rel="noopener">Terms of Use</a> · <a href="/static/legal/privacy.html" target="_blank" rel="noopener">Privacy Policy</a> · <a href="/static/legal/third-party-notices.txt" target="_blank" rel="noopener">Open-source notices</a></div>
+        </section>
+
+        <section class="set-sec" id="desktop-app-controls" aria-labelledby="set-app-h">
+          <h2 id="set-app-h">App</h2>
+          <div class="set-card">
+            <label class="set-row toggle hidden" id="autostart-row">
+              <span class="set-txt"><span class="set-lbl">Start with my computer</span><span class="set-desc">Runs in the tray to keep clipping.</span></span>
+              <input type="checkbox" id="autostart-on"><span class="sw"></span>
+            </label>
+            <div class="set-row hidden" id="autostart-store-row">
+              <div class="set-txt"><span class="set-lbl">Start with my computer</span><p>Turn Flickcut on in Windows' startup list. Runs in the tray to keep clipping.</p></div>
+              <div class="set-ctl"><button type="button" class="btn small" id="autostart-store">Open Windows settings</button></div>
+            </div>
+            <div class="set-row">
+              <div class="set-txt"><span class="set-lbl">Notifications</span></div>
+              <div class="set-ctl"><button type="button" class="btn small" id="testn">Send a test</button></div>
+            </div>
+            <div class="set-row">
+              <div class="set-txt"><span class="set-lbl">Help &amp; feedback</span><p>Write to us. We answer by email.</p></div>
+              <div class="set-ctl set-ctl-btns">
+                <button type="button" class="btn small" id="diag-copy">Copy diagnostics</button>
+                <a class="btn small primary" id="help-mail" href="mailto:support@flickcut.app?subject=Flickcut%20help">Email us</a>
+              </div>
+            </div>
+            <div class="set-row hidden" id="support-row">
+              <div class="set-txt"><span class="set-lbl">Support the developer</span><p>Flickcut is free. A coffee is optional and unlocks nothing.</p></div>
+              <div class="set-ctl"><a class="btn small" id="support-link" target="_blank" rel="noopener noreferrer">Buy me a coffee</a></div>
+            </div>
+            <div class="set-row">
+              <div class="set-txt"><span class="set-lbl">Log files</span></div>
+              <div class="set-ctl"><button type="button" class="btn small" id="logs-open">Open folder</button></div>
+            </div>
+            <div class="set-row">
+              <div class="set-txt"><span class="set-lbl">Quit Flickcut</span><p>Stops live clipping.</p></div>
+              <div class="set-ctl"><button type="button" class="btn small danger" id="quit">Quit</button></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <button type="button" class="foot-item" id="foot" title="Check your channels now">Connecting…</button>
+  <button type="button" class="foot-item hidden" id="foot-activity"></button>
+  <span class="foot-legal">Clip only content you have the rights to</span>
+  <button type="button" class="foot-item" id="foot-hw" title="Speed settings"></button>
+</footer>
+
+<div id="toasts" role="region" aria-label="Notifications"></div>
+<div id="toast-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+<!-- Native accessible confirmation modal (replaces browser confirm()) -->
+<dialog id="batch-dlg" class="confirm-modal merge-dlg" aria-labelledby="batch-title">
+  <h2 class="confirm-title" id="batch-title">Edit the selected clips</h2>
+  <p class="confirm-body" id="batch-body">Each clip gets the same look and is saved again. Your other changes stay.</p>
+  <form id="batch-form" class="support-form">
+    <div class="rcp-grid" id="batch-rcp"></div>
+    <div class="merge-opts">
+      <label class="support-check"><input type="checkbox" id="batch-auto" checked> Auto edit (zooms, sounds on the loud moments)</label>
+    </div>
+    <div class="merge-opts">
+      <label for="batch-style">Subtitles</label>
+      <select id="batch-style"><option value="">Keep as they are</option><option value="classic">Classic</option><option value="viral_pop">Pop</option><option value="bold_fire">Fire</option><option value="clean_minimal">Minimal</option></select>
+    </div>
+    <div class="meta" id="batch-progress" role="status" aria-live="polite"></div>
+    <div class="confirm-actions">
+      <button type="button" class="btn small" id="batch-cancel">Cancel</button>
+      <button type="submit" class="btn small primary" id="batch-go">Apply and save</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="merge-dlg" class="confirm-modal merge-dlg" aria-labelledby="merge-title">
+  <h2 class="confirm-title" id="merge-title">Merge clips</h2>
+  <p class="confirm-body">The clips play in this order as one video. It's saved as a new clip; the originals stay.</p>
+  <form id="merge-form" class="support-form">
+    <div class="merge-opts">
+      <label for="merge-layout">Layout</label>
+      <select id="merge-layout"><option value="plain">Plain (one after another)</option><option value="ranking">Ranking (countdown to #1)</option></select>
+    </div>
+    <div class="merge-rank hidden" id="merge-rank">
+      <input type="text" id="merge-head" maxlength="80" placeholder="Headline on the video, e.g. TOP 5 FUNNIEST MOMENTS" autocomplete="off">
+      <input type="text" id="merge-hook" maxlength="80" placeholder="Line under it, e.g. WAIT FOR #1" autocomplete="off">
+      <div class="merge-opts"><span>The first clip is the highest number, the last one is #1.</span>
+        <button type="button" class="btn small" id="merge-best" style="margin-left:auto" title="Strongest clip plays last as #1">Best last</button></div>
+    </div>
+    <input type="text" id="merge-name" maxlength="100" placeholder="Title of the new clip" autocomplete="off">
+    <div class="merge-opts">
+      <label for="merge-all">Transitions</label>
+      <select id="merge-all"></select>
+      <label class="support-check" style="margin-left:auto"><input type="checkbox" id="merge-whoosh" checked> Whoosh on each change</label>
+    </div>
+    <div class="merge-list" id="merge-list"></div>
+    <div class="confirm-actions">
+      <button type="button" class="btn small" id="merge-cancel">Cancel</button>
+      <button type="submit" class="btn small primary" id="merge-go">Merge</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="confirm-dialog" class="confirm-modal" closedby="any" aria-labelledby="confirm-title" aria-describedby="confirm-body">
+  <h2 class="confirm-title" id="confirm-title">Are you sure?</h2>
+  <p class="confirm-body" id="confirm-body"></p>
+  <form method="dialog" class="confirm-actions">
+    <button type="submit" value="cancel" class="btn small" id="confirm-cancel" autofocus>Cancel</button>
+    <button type="submit" value="confirm" class="btn small primary" id="confirm-ok">Confirm</button>
+  </form>
+</dialog>
+
+<!-- ===== First-run tour (markup; styles in app.css, script in app.js). Shown once after setup; Settings -> App reopens it. ===== -->
+<div class="tour hidden" id="tour" role="dialog" aria-modal="true" aria-label="Quick tour">
+  <div class="tour-card" id="tour-card">
+    <div class="tour-top"><div class="tour-dots" id="tour-dots"></div><button type="button" class="tour-skip" id="tour-skip">Skip</button></div>
+    <section class="tour-step">
+      <div class="tour-art" aria-hidden="true"><div style="width:100%;display:grid;justify-items:center">
+        <div class="tour-mock-in"><span>Search streams or paste a link</span><b></b></div>
+        <div class="tour-mock-or">or</div>
+        <div class="tour-mock-in"><span>Follow a channel</span><b></b></div></div></div>
+      <h2>Add a stream</h2>
+      <p>Search for a stream or paste a link on Streams, or follow a channel to clip it every time it goes live.</p>
+    </section>
+    <section class="tour-step">
+      <div class="tour-art" aria-hidden="true"><div class="tour-mock-clips"><i></i><i class="hot"></i><i></i></div></div>
+      <h2>Get your clips</h2>
+      <p>New clips land in Clips. Open one in Live Studio to trim it or fix subtitles.</p>
+    </section>
+    <section class="tour-step">
+      <h2>How hard can your PC work?</h2>
+      <p>Clipping is heavy. Pick Light if you play games while it runs.</p>
+      <div class="tour-perf" id="tour-perf">
+        <label><input type="radio" name="tour-perf" value="light"><b>Light</b><small>Play while it clips</small></label>
+        <label><input type="radio" name="tour-perf" value="balanced"><b>Balanced</b><small>Good for most PCs</small></label>
+        <label><input type="radio" name="tour-perf" value="max"><b>Max</b><small>Fastest, busy PC</small></label>
+      </div>
+      <p class="tour-note">Change it anytime in Settings → Speed.</p>
+    </section>
+    <section class="tour-step">
+      <div class="tour-art" aria-hidden="true"><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg></div>
+      <h2>You're set</h2>
+      <p>Paste your first link to start.</p>
+    </section>
+    <div class="tour-nav">
+      <button type="button" class="btn" id="tour-back">Back</button>
+      <button type="button" class="btn primary" id="tour-next">Next</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>

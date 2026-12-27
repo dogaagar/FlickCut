@@ -1,0 +1,44 @@
+Flickcut - third-party software notices
+=======================================
+
+Flickcut includes or downloads the following third-party software. Each component remains under its own
+licence. Copies of these licences are available at the links below.
+
+Bundled programs (run by Flickcut as separate programs, not linked into it)
+--------------------------------------------------------------------------
+FFmpeg (ffmpeg, ffprobe) - GNU General Public License v3 (this build includes libx264 and other GPL parts).
+  Source code: https://ffmpeg.org/download.html  (Windows/Linux builds: https://github.com/BtbN/FFmpeg-Builds,
+  or as a fallback https://www.gyan.dev/ffmpeg/builds and https://johnvansickle.com/ffmpeg;
+  macOS builds: https://ffmpeg.martin-riedl.de). You may request the exact corresponding source from us.
+Deno - MIT License. https://github.com/denoland/deno
+llama.cpp (llama-server, Vulkan build) - MIT License. https://github.com/ggml-org/llama.cpp
+
+Python libraries
+----------------
+CPython - PSF License            yt-dlp - Unlicense                  faster-whisper - MIT
+CTranslate2 - MIT                ONNX Runtime - MIT                  OpenCV - Apache-2.0
+NumPy - BSD-3-Clause             Pillow - MIT-CMU (HPND)            Flask - BSD-3-Clause
+Waitress - ZPL 2.1               pywebview - BSD-3-Clause            pystray - LGPL-3.0
+PyQt6 / QtWebEngine - GPL-3.0 / LGPL-3.0 (Linux desktop build)
+winotify - MIT                   OpenCC - Apache-2.0                 pytchat - MIT
+PyAV - BSD-3-Clause              tokenizers - Apache-2.0             cryptography - Apache-2.0 / BSD
+
+Models and fonts (downloaded on first use)
+-----------------------------------------
+Whisper models (large-v3-turbo, small; CTranslate2 conversions) - MIT
+YAMNet audio event model - Apache-2.0
+YuNet face detector (OpenCV Zoo) - MIT
+lbpcascade_animeface - MIT
+FER+ facial expression model (ONNX Model Zoo, emotion-ferplus-8) - MIT
+PP-OCRv3 English text detector + CRNN English text recognizer (OpenCV Zoo) - Apache-2.0
+Qwen3.5-2B language model (Qwen team, Alibaba Cloud; GGUF conversion and Flickcut's own small fine-tune of it)
+  - Apache-2.0. https://huggingface.co/Qwen/Qwen3.5-2B
+Noto Sans CJK - SIL Open Font License 1.1
+Inter (interface font, bundled) - SIL Open Font License 1.1. https://github.com/rsms/inter
+Doto (dot-matrix display font, bundled) - SIL Open Font License 1.1. https://github.com/oliverlalan/Doto
+Space Mono (label font, bundled) - SIL Open Font License 1.1. https://github.com/googlefonts/spacemono
+
+Your content
+------------
+Only clip, edit and publish videos you own or have permission to use. You are responsible for the content you
+create and publish with Flickcut.

@@ -1,0 +1,19 @@
+yt-dlp[default,curl-cffi]>=2026.10.26
+pytchat==0.5.5
+# Upper limits = the major versions the app is tested with. The installer is built on GitHub with whatever is newest
+# that day, and a new major version can drop things we use (2026-12-05: OpenCV 5 removed CascadeClassifier, so every
+# clip of v0.1.5 failed). Raise a limit only after testing the new version.
+faster-whisper>=1.2,<2
+ctranslate2<5
+av<20
+numpy<3
+opencv-python-headless>=4.10,<5
+onnxruntime<2
+OpenCC<2
+Pillow<12
+flask<4
+waitress<4
+pywebview<7
+httpx<1
+winotify; sys_platform == "win32"
+pystray<1

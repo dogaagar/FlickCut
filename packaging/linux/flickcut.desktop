@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Flickcut
+Comment=Turn streams into ready-to-post Shorts
+Exec=Flickcut
+Icon=flickcut
+Categories=AudioVideo;Video;
+Terminal=false
+StartupWMClass=Flickcut

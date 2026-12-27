@@ -1,0 +1,2 @@
+# bundled model files must stay byte-identical (their sizes are checked)
+assets/whisper/** -text

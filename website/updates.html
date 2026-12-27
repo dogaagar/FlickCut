@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Updates · Flickcut</title>
+<meta name="description" content="What's new in Flickcut: every update, newest first, with new features, improvements and fixes.">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://flickcut.app/updates">
+<link rel="icon" href="/favicon.ico" sizes="16x16 24x24 32x32 48x48">
+<link rel="icon" type="image/png" href="/icon.png">
+<meta property="og:title" content="Flickcut updates">
+<meta property="og:description" content="What's new in Flickcut, newest first.">
+<meta property="og:image" content="https://flickcut.app/og.png">
+<style>
+@font-face { font-family: "Doto"; font-style: normal; font-display: swap; font-weight: 100 900;
+  src: url("fonts/doto-latin-wght-normal.woff2") format("woff2-variations"); }
+@font-face { font-family: "Space Mono"; font-style: normal; font-display: swap; font-weight: 400;
+  src: url("fonts/space-mono-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Space Mono"; font-style: normal; font-display: swap; font-weight: 700;
+  src: url("fonts/space-mono-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-display: swap; font-weight: 100 900;
+  src: url("fonts/inter-latin-wght-normal.woff2") format("woff2-variations"); }
+:root {
+  --bg: #000; --card: #0e0e0e; --line: #1e1e1e; --line2: #2c2c2c; --text: #f2f2f2; --muted: #8c8c8c; --accent: #ff2d37;
+  --ok: #4ade80; --new: #f2f2f2; --imp: #8ab4ff; --fix: #fbbf24;
+  --dot: "Doto", "Space Mono", ui-monospace, monospace; --label: "Space Mono", ui-monospace, Consolas, monospace;
+  --body: "Inter", "Segoe UI Variable Text", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --grid: radial-gradient(circle at center, rgba(242,242,242,.09) 0.9px, transparent 1.3px);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: var(--bg) var(--grid); background-size: 16px 16px; color: var(--text);
+  font: 16px/1.6 var(--body); -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+.top { display: flex; align-items: center; justify-content: space-between; max-width: 860px; margin: 0 auto; padding: 18px 24px; }
+.back { font-family: var(--label); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; text-decoration: none;
+  color: var(--muted); padding: 8px 12px; border-radius: 99px; }
+.back:hover { color: var(--text); background: #161616; }
+main { max-width: 860px; margin: 0 auto; padding: 24px 24px 80px; }
+.label { font-family: var(--label); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
+  display: inline-flex; align-items: center; gap: 10px; margin: 0 0 14px; }
+.label::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+h1 { font-family: var(--dot); font-weight: 800; text-transform: uppercase; letter-spacing: .02em; line-height: 1.02;
+  font-size: clamp(38px, 9vw, 64px); margin: 0 0 12px; }
+.intro { color: var(--muted); max-width: 600px; margin: 0 0 40px; }
+.intro b { color: var(--text); font-weight: 600; }
+.timeline { position: relative; display: grid; gap: 22px; }
+.timeline::before { content: ""; position: absolute; left: 7px; top: 10px; bottom: 10px; width: 1px; background: var(--line2); }
+.rel { position: relative; padding-left: 34px; }
+.rel::before { content: ""; position: absolute; left: 2px; top: 26px; width: 11px; height: 11px; border-radius: 50%;
+  background: var(--bg); border: 2px solid var(--line2); }
+.rel.latest::before { border-color: var(--accent); background: var(--accent); box-shadow: 0 0 0 4px rgba(255,45,55,.18); }
+.card { background: rgba(14,14,14,.92); border: 1px solid var(--line); border-radius: 18px; padding: 22px 24px 20px; }
+.rel.latest .card { border-color: #3a3a3a; }
+.head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin-bottom: 4px; }
+.ver { font-family: var(--dot); font-weight: 800; font-size: 28px; letter-spacing: .02em; line-height: 1.1; }
+.date { font-family: var(--label); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.pill { font-family: var(--label); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; padding: 3px 9px;
+  border-radius: 99px; border: 1px solid var(--accent); color: var(--accent); }
+.sum { color: #cfcfcf; margin: 6px 0 14px; }
+h3 { font-family: var(--label); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; margin: 14px 0 6px;
+  display: flex; align-items: center; gap: 8px; }
+h3::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: currentColor; }
+h3.new { color: var(--new); } h3.imp { color: var(--imp); } h3.fix { color: var(--fix); }
+ul { margin: 0; padding-left: 20px; display: grid; gap: 5px; color: #d6d6d6; font-size: 15px; }
+li b { color: var(--text); font-weight: 600; }
+.foot { margin-top: 48px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); padding-top: 20px; }
+.foot a { color: var(--text); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+@media (max-width: 520px) {
+  main { padding: 12px 16px 64px; }
+  .rel { padding-left: 26px; }
+  .card { padding: 18px 16px 16px; border-radius: 14px; }
+  .ver { font-size: 24px; }
+}
+</style>
+</head>
+<body>
+<div class="top"><a class="back" href="/">← Flickcut</a><a class="back" href="https://github.com/dogaagar/FlickCut" rel="noopener">GitHub</a></div>
+<main>
+  <p class="label">Changelog</p>
+  <h1>Updates</h1>
+  <p class="intro">Everything that changed in Flickcut, <b>newest first</b>.</p>
+
+  <div class="timeline">
+
+    <!-- Add each new release at the TOP of this list, and move class="latest" + the "Latest" pill to it. -->
+
+    <article class="rel latest" id="v0.1.19">
+      <div class="card">
+        <div class="head"><span class="ver">0.1.19</span><span class="date">December 12, 2026</span><span class="pill">Latest</span></div>
+        <p class="sum">One plan with everything, and 7 days to try all of it free.</p>
+        <h3 class="new">New</h3>
+        <ul>
+          <li>New accounts get <b>7 days of everything</b>: live clipping, following channels, <b>Ctrl+Alt+C</b>, 1080p60 with no watermark. Your plan card shows when the trial ends.</li>
+          <li>One plan, <b>Flickcut Pro</b>: $5 a month or $39 once, yours for life (coming soon).</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="rel" id="v0.1.18">
+      <div class="card">
+        <div class="head"><span class="ver">0.1.18</span><span class="date">December 11, 2026</span></div>
+        <p class="sum">Back to the Free, Clipper and Pro plans.</p>
+        <h3 class="imp">Improved</h3>
+        <ul>
+          <li>Plans work as shown on our <b>Pricing</b> section again: Free makes 720p clips with a small watermark; live clipping, following channels, <b>Ctrl+Alt+C</b> and ZIP export are part of Pro.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="rel" id="v0.1.17">
+      <div class="card">
+        <div class="head"><span class="ver">0.1.17</span><span class="date">December 11, 2026</span></div>
+        <p class="sum">Flickcut is now free for everyone, with every feature included.</p>
+        <h3 class="new">New</h3>
+        <ul>
+          <li><b>Everything is free</b>: live clipping, following channels and auto-clip, <b>Ctrl+Alt+C</b>, 1080p60 with no watermark, all subtitle styles and ZIP export, with no daily limit. Just sign in. Run up to 3 bots at a time on up to 3 PCs.</li>
+        </ul>
+        <h3 class="imp">Improved</h3>
+        <ul>
+          <li>The app starts faster and renders clips faster.</li>
+        </ul>
+        <h3 class="fix">Fixed</h3>
+        <ul>
+          <li>Updating from inside the app could close Flickcut and stop half-way. Updates from this version on finish and reopen the app.</li>
+          <li>Signing out on one PC or on the website no longer signs you out on your other PCs.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="rel" id="v0.1.16">
+      <div class="card">
+        <div class="head"><span class="ver">0.1.16</span><span class="date">December 9, 2026</span></div>
+        <p class="sum">One-click sign-up and sign-in with Google in the app and on the website.</p>
+        <h3 class="new">New</h3>
+        <ul>
+          <li><b>Continue with Google</b>: create an account or sign in with one click using your Google account in the Windows app and at <b>flickcut.app/account</b>—no password or confirmation email needed.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="rel" id="v0.1.15">
+      <div class="card">
+        <div class="head"><span class="ver">0.1.15</span><span class="date">December 8, 2026</span></div>
+        <p class="sum">One-click auto-editing from Twitch &amp; Kick clips, plus instant saving to your Downloads folder.</p>
+        <h3 class="new">New</h3>
+        <ul>
+          <li><b>Auto-edit Twitch &amp; Kick clips</b>: open any Twitch or Kick channel on Streams to browse its <b>Popular clips</b>, or paste any Twitch or Kick clip link, and press <b>Auto edit</b> to automatically turn it into a vertical Short with subtitles, framing, headline box, and punch-in zooms.</li>
+        </ul>
+        <h3 class="fix">Fixed</h3>
+        <ul>
+          <li><b>Download buttons in Clips &amp; Live Studio</b>: <b>Download</b> and <b>Download ZIP</b> now save straight to your Windows <b>Downloads</b> folder with a one-click <b>Show</b> button, and clicking <b>Download</b> inside Live Studio automatically saves your latest edits first.</li>
+          <li><b>Automatic updates</b>: fixed a release check that prevented the previous Windows update and newer downloader versions from activating.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="rel" id="v0.1.13">
+      <div class="card">
+        <div class="head"><span class="ver">0.1.13</span><span class="date">December 8, 2026</span></div>
+        <p class="sum">Working clip downloads, smoother updates, and stability fixes across the app.</p>
+        <h3 class="fix">Fixed</h3>
+        <ul>
+          <li><b>Download buttons in the app</b>: clicking <b>Download</b> on a clip, inside Live Studio, or <b>Download ZIP</b> now opens the Windows Save dialog instead of being silently blocked by the app window.</li>
+          <li><b>Live Studio &amp; rendering stability</b>: fixed edge cases in impact hits, speed ramps, subtitle locking, and camera detection that could fail a clip render.</li>
+        </ul>
+        <h3 class="imp">Improved</h3>
+        <ul>
+          <li><b>Faster, cleaner updates</b>: the Windows installer now cleanly closes a running Flickcut before upgrading, cleans old files, and preserves your auto-start preference.</li>
+          <li><b>Lower memory use</b>: multiple jobs now share a single local AI engine instead of loading duplicate copies, and visual models download during first-time setup.</li>
+          <li><b>Stronger security</b>: tightened the desktop window's script policy and verified bundled tool downloads.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="rel" id="v0.1.12">
+      <div class="card">
+        <div class="head"><span class="ver">0.1.12</span><span class="date">December 5, 2026</span></div>
+        <p class="sum">Look for moments in just part of a video.</p>
+        <h3 class="new">New</h3>
+        <ul>
+          <li>On the Jobs page, <b>Only from / to</b>: Flickcut looks for moments only in that part of the stream, for example the part a clipping campaign pays for.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="rel" id="v0.1.11">
+      <div class="card">
+        <div class="head"><span class="ver">0.1.11</span><span class="date">December 5, 2026</span></div>
+        <p class="sum">English captions for streams in any language.</p>
+        <h3 class="new">New</h3>
+        <ul>
+          <li><b>English captions</b>: turn it on in Settings and clips from streams in other languages get English subtitles and titles. The translation runs on your PC with Flickcut's offline AI model.</li>
+          <li>In Live Studio, <b>Redo subtitles</b> can write them in English too.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="rel" id="v0.1.10">
+      <div class="card">
+        <div class="head"><span class="ver">0.1.10</span><span class="date">December 5, 2026</span></div>
+        <p class="sum">Full screen gameplay.</p>
+        <h3 class="new">New</h3>
+        <ul>
+          <li><b>Full Screen Game</b> layout: the game fills the whole vertical screen. Pick it for any clip in Live Studio and drag the frame to the part of the game you want.</li>
+          <li>New setting <b>Full screen gameplay</b>: clips without a camera come out full screen automatically.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="rel" id="v0.1.9">
+      <div class="card">
+        <div class="head"><span class="ver">0.1.9</span><span class="date">December 5, 2026</span></div>
+        <p class="sum">Clips grab viewers in the first seconds.</p>
+        <h3 class="imp">Improved</h3>
+        <ul>
+          <li><b>Start with the peak</b> is now on for new users: each clip opens with its best 1-2 seconds, then plays from the start. The opening no longer cuts a word in half. You can turn it off in Settings.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="rel" id="v0.1.8">
+      <div class="card">
+        <div class="head"><span class="ver">0.1.8</span><span class="date">December 5, 2026</span></div>
+        <p class="sum">Better camera framing for wide webcams.</p>
+        <h3 class="fix">Fixed</h3>
+        <ul>
+          <li>Wide room cameras that reach the edge of the screen are no longer cut in half. Before, a door frame or wall corner inside the camera could be mistaken for its border, which pushed the streamer's face to the edge of the clip.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="rel" id="v0.1.7">
+      <div class="card">
+        <div class="head"><span class="ver">0.1.7</span><span class="date">December 5, 2026</span></div>
+        <p class="sum">Start a video over from scratch.</p>
+        <h3 class="new">New</h3>
+        <ul>
+          <li><b>Start over</b> on a job: Flickcut forgets what it found and looks at the whole video again. Clips you already have stay, and the new run picks other moments. Clips that failed or weren't finished are cleared.</li>
+        </ul>
+        <h3 class="fix">Fixed</h3>
+        <ul>
+          <li>Temporary files left behind when a job was stopped mid-clip are now cleaned up automatically.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="rel" id="v0.1.6">
+      <div class="card">
+        <div class="head"><span class="ver">0.1.6</span><span class="date">December 5, 2026</span></div>
+        <p class="sum">Clips work again.</p>
+        <h3 class="fix">Fixed</h3>
+        <ul>
+          <li>In 0.1.5, clips could fail at the camera step because of a broken update to one of the libraries Flickcut uses. Flickcut now stays on the tested version, and every new version is checked before it's released.</li>
+          <li>If a camera can't be detected, the clip is still made instead of failing.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="rel" id="v0.1.5">
+      <div class="card">
+        <div class="head"><span class="ver">0.1.5</span><span class="date">December 5, 2026</span></div>
+        <p class="sum">More reliable downloads from YouTube, Twitch and Kick.</p>
+        <h3 class="new">New</h3>
+        <ul>
+          <li>If YouTube asks your connection to prove it isn't a bot, Flickcut pauses YouTube for a while and a notice at the top tells you <b>why it happened</b> and what you can do. Twitch, Kick and your own files keep working.</li>
+          <li>Clear messages when a job fails because of the connection: broken connection, no internet, or a site that's too slow.</li>
+        </ul>
+        <h3 class="imp">Improved</h3>
+        <ul>
+          <li>Flickcut asks YouTube much less often: requests are spaced out, each clip reuses what Flickcut already knows about the video, and followed channels are checked every few minutes.</li>
+        </ul>
+        <h3 class="fix">Fixed</h3>
+        <ul>
+          <li>Twitch and Kick downloads no longer break off on some home networks.</li>
+          <li>No more empty black window popping up while a job is listening to a video.</li>
+          <li>If the browser you picked for sign-in is open or locked, the job keeps going instead of stopping.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="rel" id="v0.1.4">
+      <div class="card">
+        <div class="head"><span class="ver">0.1.4</span><span class="date">December 5, 2026</span></div>
+        <p class="sum">Long streams run smoothly.</p>
+        <h3 class="fix">Fixed</h3>
+        <ul>
+          <li>Long YouTube streams no longer get stuck while reading the chat replay. Chat is read faster and never holds the job up for more than a few minutes.</li>
+          <li>The Jobs list no longer flickers or jumps while the progress bar moves.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="rel" id="v0.1.3">
+      <div class="card">
+        <div class="head"><span class="ver">0.1.3</span><span class="date">December 5, 2026</span></div>
+        <p class="sum">A big Live Studio update.</p>
+        <h3 class="new">New</h3>
+        <ul>
+          <li><b>Recipes</b> and <b>Auto edit</b>: one click adds captions, zooms, sound effects and motion in a ready-made style.</li>
+          <li><b>Edit by words</b>: cut a clip by deleting words from its transcript.</li>
+          <li>Edit several clips at once, zooms on the beat of your music, follow-the-face framing, and a <b>Simple mode</b> for quick edits.</li>
+          <li>Timeline shortcuts: J/K/L to play, loop, split, select several effects, and snap to seconds.</li>
+          <li><b>Save a video</b>: save a whole TikTok, X or Twitch video to your Downloads folder.</li>
+        </ul>
+        <h3 class="imp">Improved</h3>
+        <ul>
+          <li>Redesigned Streams page: your channels on the left, search in the middle.</li>
+          <li>The app fills any screen size, and Settings flows into columns on wide screens.</li>
+          <li>The Final view in Live Studio matches the saved video exactly.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="rel" id="v0.1.2">
+      <div class="card">
+        <div class="head"><span class="ver">0.1.2</span><span class="date">December 4, 2026</span></div>
+        <p class="sum">TikTok and X.</p>
+        <h3 class="new">New</h3>
+        <ul>
+          <li>Clip finished videos from TikTok and X links.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="rel" id="v0.1.1">
+      <div class="card">
+        <div class="head"><span class="ver">0.1.1</span><span class="date">December 4, 2026</span></div>
+        <p class="sum">A faster first start.</p>
+        <h3 class="imp">Improved</h3>
+        <ul>
+          <li>The models Flickcut needs the first time it opens now download much faster.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="rel" id="v0.1.0">
+      <div class="card">
+        <div class="head"><span class="ver">0.1.0</span><span class="date">December 4, 2026</span></div>
+        <p class="sum">The first version, for an invited group of early testers.</p>
+        <h3 class="new">New</h3>
+        <ul>
+          <li>Finds the best moments in streams and videos from YouTube, Twitch and Kick, live or after the stream.</li>
+          <li>Turns them into vertical clips with the camera and gameplay framed for you, plus word-by-word captions.</li>
+          <li>Live Studio, the editor for fine-tuning every clip.</li>
+        </ul>
+      </div>
+    </article>
+
+  </div>
+
+  <p class="foot">Found a bug or have an idea? Write to us at <a href="mailto:support@flickcut.app?subject=Flickcut">support@flickcut.app</a> or use Settings → Send a message in the app.</p>
+</main>
+</body>
+</html>

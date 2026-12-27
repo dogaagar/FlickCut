@@ -1,0 +1,52 @@
+.venv/
+__pycache__/
+*.pyc
+*.log
+work/
+output/
+state/
+models/
+/fonts/
+testdata/
+data/
+logs/
+config.json
+/terms.json
+/tour.json
+token.json
+client_secrets.json
+*.tmp
+*.lock
+*.db
+*.db-wal
+*.db-shm
+*.sqlite*
+.env
+assets/sfx/
+assets/backgrounds/
+graphify-out/
+
+# packaging outputs
+build/
+dist/
+packaging/bin/
+webview/
+_version.py
+/gpu/
+
+# Claude Code worktrees
+.claude/worktrees/
+
+# Studio music library (user songs)
+assets/music/
+
+# never commit keys or local secrets
+.env.*
+*.pem
+*.p12
+*.pfx
+*.key
+.claude/settings.local.json
+
+# fine-tuning tools (dev only, never shipped)
+.venv-train/

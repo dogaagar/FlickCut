@@ -1,0 +1,2404 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" style="color-scheme: dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flickcut 3D preview</title>
+
+    <!-- Styles prebuilt from Tailwind (website/build_hero3d_css.py); fonts are bundled, nothing loads from other sites -->
+    <link rel="stylesheet" href="hero3d.css">
+
+    <style>
+        @font-face { font-family: "Doto"; font-style: normal; font-display: swap; font-weight: 100 900;
+          src: url("fonts/doto-latin-wght-normal.woff2") format("woff2-variations"); }
+        @font-face { font-family: "Space Mono"; font-style: normal; font-display: swap; font-weight: 400;
+          src: url("fonts/space-mono-latin-400-normal.woff2") format("woff2"); }
+        @font-face { font-family: "Space Mono"; font-style: normal; font-display: swap; font-weight: 700;
+          src: url("fonts/space-mono-latin-700-normal.woff2") format("woff2"); }
+        @font-face { font-family: "Inter"; font-style: normal; font-display: swap; font-weight: 100 900;
+          src: url("fonts/inter-latin-wght-normal.woff2") format("woff2-variations"); }
+        /* =====================================================================
+           1. TEMA TASARIM TOKENLARI (KOYU & AÇIK — AKICI GEÇİŞ)
+           ===================================================================== */
+        :root,
+        [data-theme="dark"] {
+            --bg-page: #0A0A0C;
+            --bg-radial: rgba(255, 255, 255, 0.045);
+            --dot-grid: rgba(244, 244, 246, 0.11);
+
+            --fg-primary: #F4F4F6;
+            --fg-secondary: #A1A1AA;
+            --fg-muted: #686873;
+            --accent-red: #ff2a3c;
+            --accent-red-soft: rgba(255, 42, 60, 0.16);
+            --accent-red-glow: rgba(255, 42, 60, 0.55);
+
+            /* 3D Anodize Titanyum Telefon Gövdesi */
+            --chassis-front: #18181D;
+            --chassis-edge: #31313B;
+            --chassis-slice-a: #24242C;
+            --chassis-slice-b: #141419;
+            --chassis-back: #111115;
+            --chassis-btn: #3B3B47;
+            --chassis-rim-highlight: rgba(255, 255, 255, 0.14);
+            --bezel-inner: #060608;
+            --screen-bg: #0C0C0F;
+            --floor-shadow: rgba(0, 0, 0, 0.65);
+
+            /* Ekran İçi Arayüz, Kartlar ve Kontrol Çubuğu */
+            --surface-card: rgba(20, 20, 25, 0.84);
+            --surface-pill: rgba(16, 16, 20, 0.82);
+            --surface-modal: #141418;
+            --border-subtle: rgba(244, 244, 246, 0.11);
+            --border-dotted: rgba(244, 244, 246, 0.24);
+            --divider-dot: rgba(244, 244, 246, 0.28);
+            --sub-bg: rgba(12, 12, 15, 0.86);
+            --sub-fg: #F4F4F6;
+            --track-bg: rgba(244, 244, 246, 0.15);
+            --swipe-ring: rgba(244, 244, 246, 0.85);
+            --glass-sheen: rgba(255, 255, 255, 0.12);
+            --ctrl-active-bg: #F4F4F6;
+            --ctrl-active-fg: #0A0A0C;
+        }
+
+        [data-theme="light"] {
+            --bg-page: #F5F5F2;
+            --bg-radial: rgba(18, 18, 22, 0.035);
+            --dot-grid: rgba(18, 18, 22, 0.13);
+
+            --fg-primary: #121215;
+            --fg-secondary: #52525B;
+            --fg-muted: #82828C;
+            --accent-red: #ff2a3c;
+            --accent-red-soft: rgba(255, 42, 60, 0.12);
+            --accent-red-glow: rgba(255, 42, 60, 0.36);
+
+            /* 3D Gümüş-Beyaz Minimal Telefon Gövdesi */
+            --chassis-front: #EAEAE6;
+            --chassis-edge: #C9C9C3;
+            --chassis-slice-a: #D5D5CF;
+            --chassis-slice-b: #BDBDB6;
+            --chassis-back: #E0E0DA;
+            --chassis-btn: #B4B4AD;
+            --chassis-rim-highlight: rgba(255, 255, 255, 0.92);
+            --bezel-inner: #FFFFFF;
+            --screen-bg: #F0F0EC;
+            --floor-shadow: rgba(18, 18, 22, 0.18);
+
+            /* Ekran İçi Arayüz, Kartlar ve Kontrol Çubuğu */
+            --surface-card: rgba(255, 255, 255, 0.88);
+            --surface-pill: rgba(255, 255, 255, 0.86);
+            --surface-modal: #FFFFFF;
+            --border-subtle: rgba(18, 18, 22, 0.11);
+            --border-dotted: rgba(18, 18, 22, 0.26);
+            --divider-dot: rgba(18, 18, 22, 0.26);
+            --sub-bg: rgba(255, 255, 255, 0.88);
+            --sub-fg: #121215;
+            --track-bg: rgba(18, 18, 22, 0.14);
+            --swipe-ring: rgba(18, 18, 22, 0.84);
+            --glass-sheen: rgba(255, 255, 255, 0.55);
+            --ctrl-active-bg: #121215;
+            --ctrl-active-fg: #F4F4F2;
+        }
+
+        /* =====================================================================
+           2. TEMEL SAYFA VE ARKA PLAN NOKTA IZGARASI
+           ===================================================================== */
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: var(--bg-page);
+            color: var(--fg-primary);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            transition: background-color 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+                        color 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+            user-select: none;
+        }
+
+        .font-mono-tech {
+            font-family: 'Space Mono', ui-monospace, SFMono-Regular, monospace;
+        }
+
+        .font-dot-display {
+            font-family: 'Doto', 'Space Mono', monospace; font-weight: 800;
+            letter-spacing: 0.04em;
+        }
+
+        body.bg-dotted {
+            background-color: var(--bg-page);
+            background-image:
+                radial-gradient(var(--dot-grid) 1.05px, transparent 1.05px),
+                radial-gradient(circle at 50% 48%, var(--bg-radial) 0%, transparent 62%);
+            background-size: 20px 20px, 100% 100%;
+            background-position: center center, center center;
+        }
+
+        /* ?transparent=1 için saf şeffaf embed modu */
+        html.is-transparent,
+        body.is-transparent {
+            background: transparent !important;
+            background-image: none !important;
+        }
+
+        /* =====================================================================
+           3. GERÇEK 3D SAHNE, ÇAPRAZ PERSPEKTİF VE TELEFON GÖVDESİ
+           ===================================================================== */
+        .hero-stage {
+            perspective: 1400px;
+            perspective-origin: 50% 48%;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        /* Sağa-sola salınan ve çapraz bakan ana 3D rig */
+        .phone-3d-rig {
+            position: relative;
+            width: min(296px, 76vw);
+            aspect-ratio: 9 / 17.9;
+            max-height: calc(100vh - 134px);
+            transform-style: preserve-3d;
+            will-change: transform;
+        }
+
+        /* Telefonun gerçek 12px derinlikli 3D şasisi */
+        .phone-3d-body {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+        }
+
+        /* Yuvarlatılmış köşelerin 3D kenar sürekliliği için katmanlı metalik dilimler (-6px .. +6px) */
+        .chassis-slice {
+            position: absolute;
+            inset: 0;
+            border-radius: 40px;
+            background: linear-gradient(
+                135deg,
+                var(--chassis-edge) 0%,
+                var(--chassis-slice-a) 35%,
+                var(--chassis-slice-b) 70%,
+                var(--chassis-edge) 100%
+            );
+            border: 1px solid var(--chassis-edge);
+            pointer-events: none;
+            backface-visibility: visible;
+            transition: background 0.36s ease, border-color 0.36s ease;
+        }
+
+        /* Arka kapak (tamamen markasız, mat nokta-izgara dokulu) */
+        .phone-back-face {
+            position: absolute;
+            inset: 0;
+            border-radius: 40px;
+            transform: translateZ(-6px) rotateY(180deg);
+            background-color: var(--chassis-back);
+            background-image: radial-gradient(var(--dot-grid) 1px, transparent 1px);
+            background-size: 12px 12px;
+            border: 1.5px solid var(--chassis-edge);
+            backface-visibility: hidden;
+            pointer-events: none;
+            transition: background-color 0.36s ease, border-color 0.36s ease;
+        }
+
+        /* Yan 3D Metalik Donanım Tuşları (Sol: Ses, Sağ: Güç) */
+        .side-btn {
+            position: absolute;
+            width: 5px;
+            border-radius: 2px;
+            background: var(--chassis-btn);
+            box-shadow: inset 0 0 0 1px var(--chassis-edge);
+            pointer-events: none;
+            transition: background-color 0.36s ease;
+        }
+
+        .side-btn-vol-up {
+            left: -3px;
+            top: 22%;
+            height: 36px;
+            transform: rotateY(-90deg) translateZ(0px);
+        }
+
+        .side-btn-vol-down {
+            left: -3px;
+            top: 32%;
+            height: 36px;
+            transform: rotateY(-90deg) translateZ(0px);
+        }
+
+        .side-btn-power {
+            right: -3px;
+            top: 26%;
+            height: 46px;
+            transform: rotateY(90deg) translateZ(0px);
+        }
+
+        /* Ön Cam Yüzeyi (+6px derinlik) */
+        .phone-front-face {
+            position: absolute;
+            inset: 0;
+            border-radius: 40px;
+            padding: 8px;
+            transform: translateZ(6px);
+            background: var(--chassis-front);
+            border: 1.5px solid var(--chassis-edge);
+            box-shadow:
+                inset 0 1px 0 0 var(--chassis-rim-highlight),
+                inset 0 -1px 0 0 rgba(0, 0, 0, 0.2);
+            backface-visibility: hidden;
+            transition: background-color 0.36s ease, border-color 0.36s ease;
+        }
+
+        .phone-bezel {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            border-radius: 33px;
+            padding: 3px;
+            background: var(--bezel-inner);
+            overflow: hidden;
+            transition: background-color 0.36s ease;
+        }
+
+        .phone-screen {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            border-radius: 30px;
+            overflow: hidden;
+            background: var(--screen-bg);
+            cursor: grab;
+            touch-action: pan-y;
+            isolation: isolate;
+            transition: background-color 0.36s ease;
+        }
+
+        .phone-screen:active {
+            cursor: grabbing;
+        }
+
+        /* 3D Salınıma Göre Akan Dinamik Cam Yansıması (Glass Sheen) */
+        .glass-reflection {
+            position: absolute;
+            inset: -24%;
+            z-index: 38;
+            pointer-events: none;
+            background: linear-gradient(
+                126deg,
+                transparent 28%,
+                var(--glass-sheen) 47%,
+                rgba(255, 255, 255, 0.03) 55%,
+                transparent 68%
+            );
+            will-change: transform, opacity;
+            mix-blend-mode: screen;
+        }
+
+        [data-theme="light"] .glass-reflection {
+            mix-blend-mode: overlay;
+        }
+
+        /* Telefonun Altındaki Yumuşak Yüzen 3D Gölge */
+        .floating-ground-shadow {
+            position: absolute;
+            left: 50%;
+            bottom: -46px;
+            width: 78%;
+            height: 30px;
+            border-radius: 50%;
+            background: radial-gradient(ellipse at center, var(--floor-shadow) 0%, transparent 72%);
+            filter: blur(14px);
+            pointer-events: none;
+            transform: translateX(-50%);
+            will-change: transform, opacity;
+            transition: background 0.36s ease;
+        }
+
+        /* =====================================================================
+           4. EKRAN İÇİ KLİP AKIŞI (ÜSTTE YAYINCI %38 / ALTTA OYUN %62)
+           ===================================================================== */
+        .feed-track {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            will-change: transform;
+        }
+
+        .clip-slide {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            will-change: transform, opacity;
+            overflow: hidden;
+        }
+
+        .clip-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .glass-pill {
+            background: var(--surface-pill);
+            border: 1px solid var(--border-subtle);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            transition: background-color 0.34s ease, border-color 0.34s ease;
+        }
+
+        /* %38 Üst Yayıncı / %62 Alt Oyun Bölme Çizgisi */
+        .split-divider {
+            position: absolute;
+            top: 38%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: repeating-linear-gradient(
+                to right,
+                var(--divider-dot) 0px,
+                var(--divider-dot) 3px,
+                transparent 3px,
+                transparent 7px
+            );
+            z-index: 14;
+            pointer-events: none;
+        }
+
+        /* Kinetik Altyazı (Tam Bölünme Çizgisinin Ortasında) */
+        .subtitle-stage {
+            position: absolute;
+            top: 38%;
+            left: 12px;
+            right: 12px;
+            transform: translateY(-50%);
+            z-index: 18;
+            display: flex;
+            justify-content: center;
+            pointer-events: none;
+        }
+
+        .subtitle-pill {
+            display: inline-flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 5px 11px;
+            border-radius: 10px;
+            background: var(--sub-bg);
+            border: 1px solid var(--border-subtle);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+            transition: background-color 0.34s ease, border-color 0.34s ease;
+        }
+
+        .sub-word {
+            font-weight: 700;
+            font-size: 13px;
+            line-height: 1.05;
+            letter-spacing: 0.04em;
+            color: var(--sub-fg);
+            display: inline-block;
+            transition: color 0.15s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .sub-word.is-active {
+            color: var(--accent-red);
+            transform: scale(1.12);
+        }
+
+        @keyframes captionPop {
+            0% { opacity: 0; transform: translateY(7px) scale(0.86); }
+            65% { opacity: 1; transform: translateY(-2px) scale(1.04); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .caption-pop {
+            animation: captionPop 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Sağ Alt Minimal Etkileşim Sütunu */
+        .action-circle {
+            width: 31px;
+            height: 31px;
+            border-radius: 999px;
+            background: var(--surface-pill);
+            border: 1px solid var(--border-subtle);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--fg-primary);
+            position: relative;
+            transition: background-color 0.34s ease, border-color 0.34s ease, color 0.34s ease;
+        }
+
+        @keyframes heartDotRise {
+            0% { opacity: 0; transform: translate(0, 0) scale(0.5); }
+            25% { opacity: 0.95; }
+            100% { opacity: 0; transform: translate(var(--dx, 4px), -26px) scale(1.05); }
+        }
+
+        .heart-dot {
+            position: absolute;
+            width: 3.5px;
+            height: 3.5px;
+            border-radius: 999px;
+            background: var(--accent-red);
+            animation: heartDotRise 1.85s ease-out infinite;
+            pointer-events: none;
+        }
+
+        /* Yukarı Otomatik Kaydırma Dokunma Halkası (Swipe-Up Pulse) */
+        .swipe-pulse-ring {
+            position: absolute;
+            left: 50%;
+            bottom: 22%;
+            width: 34px;
+            height: 34px;
+            margin-left: -17px;
+            border-radius: 999px;
+            border: 1.5px dashed var(--swipe-ring);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            z-index: 34;
+            opacity: 0;
+            will-change: transform, opacity;
+        }
+
+        .swipe-pulse-ring::after {
+            content: '';
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            background: var(--accent-red);
+            box-shadow: 0 0 12px var(--accent-red-glow);
+        }
+
+        @keyframes swipeUpPulse {
+            0% { opacity: 0; transform: translate3d(0, 22px, 0) scale(0.65); }
+            18% { opacity: 0.96; transform: translate3d(0, 14px, 0) scale(1); }
+            72% { opacity: 0.92; transform: translate3d(0, -104px, 0) scale(0.92); }
+            100% { opacity: 0; transform: translate3d(0, -132px, 0) scale(0.6); }
+        }
+
+        .swipe-pulse-ring.is-swiping {
+            animation: swipeUpPulse 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Sağ Kenar Dikey Nokta Sayfalama (Ekranın İç Sağ Üst-Orta Kenarında) */
+        .edge-pagination {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 35;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .edge-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 999px;
+            background: var(--fg-muted);
+            opacity: 0.5;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            transition: height 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+                        background-color 0.25s ease,
+                        opacity 0.25s ease,
+                        transform 0.2s ease;
+        }
+
+        .edge-dot:hover {
+            opacity: 1;
+            transform: scale(1.25);
+        }
+
+        .edge-dot.is-active {
+            height: 18px;
+            background: var(--accent-red);
+            opacity: 1;
+        }
+
+        /* Kırmızı Nabız Noktası */
+        @keyframes recBlink {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.3; transform: scale(0.82); }
+        }
+
+        .rec-pulse {
+            animation: recBlink 1.45s ease-in-out infinite;
+        }
+
+        /* =====================================================================
+           5. 3D DERİNLİKLİ YÜZEN TELEMETRİ ROZETLERİ (TELEFONLA BİRLİKTE PARALAKS)
+           ===================================================================== */
+        .telemetry-card-3d {
+            position: absolute;
+            background: var(--surface-card);
+            border: 1px dashed var(--border-dotted);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-radius: 18px;
+            box-shadow: 0 22px 44px -18px var(--floor-shadow);
+            backface-visibility: hidden;
+            transition: background-color 0.36s ease,
+                        border-color 0.36s ease,
+                        opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform, opacity;
+        }
+
+        /* Sol alt rozet: Canlı Ses Piki (sol üstteki hero metnine alan bırakır, Z = +42px) */
+        .card-pos-audio {
+            left: -178px;
+            bottom: 16%;
+            width: 178px;
+            transform: translateZ(42px);
+        }
+
+        /* Sağ üst rozet: Viral Skor (Z = +54px) */
+        .card-pos-score {
+            right: -196px;
+            top: 8%;
+            width: 174px;
+            transform: translateZ(54px);
+        }
+
+        /* Sağ alt rozet: 16:9 -> 9:16 Auto-Frame (Z = +38px) */
+        .card-pos-reframe {
+            right: -210px;
+            bottom: 11%;
+            width: 188px;
+            transform: translateZ(38px);
+        }
+
+        /* too narrow for the cards (phones): only the phone; wider frames scale phone + cards together (fitScene) */
+        .cards-off .telemetry-card-3d { display: none !important; }
+
+        .badges-hidden .telemetry-card-3d {
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
+
+        /* 16:9 -> 9:16 kesim çerçevesi tarama animasyonu */
+        @keyframes cropScan {
+            0%, 16% { transform: translateX(0px); }
+            46%, 64% { transform: translateX(10px); }
+            86%, 100% { transform: translateX(0px); }
+        }
+
+        .crop-scan-box {
+            animation: cropScan 4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+        }
+
+        /* =====================================================================
+           6. ALT MİNİMAL KONTROL ÇUBUĞU VE EMBED MODALI
+           ===================================================================== */
+        .control-bar {
+            background: var(--surface-card);
+            border: 1px solid var(--border-subtle);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            box-shadow: 0 14px 36px -12px var(--floor-shadow);
+            transition: background-color 0.34s ease,
+                        border-color 0.34s ease,
+                        opacity 0.28s ease,
+                        transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .ctrl-btn {
+            color: var(--fg-secondary);
+            border-radius: 999px;
+            transition: background-color 0.2s ease, color 0.2s ease, transform 0.14s ease;
+        }
+
+        .ctrl-btn:hover {
+            color: var(--fg-primary);
+        }
+
+        .ctrl-btn.is-active {
+            background: var(--ctrl-active-bg);
+            color: var(--ctrl-active-fg);
+        }
+
+        .controls-hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: translate(-50%, 18px) scale(0.95);
+        }
+    </style>
+</head>
+<body class="bg-dotted w-screen h-screen overflow-hidden relative">
+
+    <!-- =======================================================================
+         ANA 3D HERO SAHNESİ
+         ======================================================================= -->
+    <main id="heroStage" class="hero-stage px-4 pb-14 sm:pb-10">
+
+        <!-- Çapraz 3D Bakış Açısında Kendi Kendine Sağa-Sola Salınan Rig -->
+        <!-- Diagonal 3D Autonomous Sway Rig -->
+        <div id="phone3DRig" class="phone-3d-rig">
+
+            <!-- 1) LEFT FLOATING 3D BADGE: LIVE AUDIO HYPE WAVEFORM -->
+            <aside aria-label="Live Audio Peak"
+                class="telemetry-card-3d card-pos-audio flex flex-col gap-2 p-3.5">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-red)] rec-pulse"></span>
+                        <span class="font-mono-tech text-[9px] font-semibold tracking-widest text-[var(--fg-secondary)]">AUDIO HYPE</span>
+                    </div>
+                    <span id="cardDbReadout" class="font-mono-tech text-[10px] font-bold text-[var(--accent-red)]">+19dB</span>
+                </div>
+
+                <div class="w-full h-[42px] rounded-xl overflow-hidden bg-[var(--screen-bg)] border border-[var(--border-subtle)]">
+                    <canvas id="audioWaveCanvas" class="w-full h-full block"></canvas>
+                </div>
+
+                <div class="flex items-center justify-between">
+                    <span id="cardAudioState" class="font-mono-tech text-[8.5px] font-semibold tracking-wider text-[var(--fg-primary)]">CLIP CAPTURED</span>
+                    <span class="font-mono-tech text-[8px] text-[var(--fg-muted)]">PEAK</span>
+                </div>
+            </aside>
+
+            <!-- 2) TOP-RIGHT FLOATING 3D BADGE: LIVE VIRAL SCORE -->
+            <aside aria-label="Hype score"
+                class="telemetry-card-3d card-pos-score flex flex-col gap-1.5 p-3.5">
+                <div class="flex items-center justify-between">
+                    <span class="font-mono-tech text-[9px] font-semibold tracking-widest text-[var(--fg-secondary)]">HYPE SCORE</span>
+                    <span id="cardCategoryTag" class="font-mono-tech text-[8px] font-bold px-1.5 py-0.5 rounded-full bg-[var(--accent-red-soft)] text-[var(--accent-red)]">CLUTCH</span>
+                </div>
+
+                <div class="flex items-center justify-between mt-0.5">
+                    <div class="flex items-baseline gap-1">
+                        <span id="cardScoreNum" class="font-dot-display text-[36px] leading-none text-[var(--fg-primary)]">99</span>
+                        <span class="font-mono-tech text-[9.5px] text-[var(--fg-muted)]">/100</span>
+                    </div>
+                    <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true">
+                        <circle cx="18" cy="18" r="14" fill="none" stroke="var(--track-bg)" stroke-width="2.4" stroke-dasharray="2 3"></circle>
+                        <circle id="scoreRingArc" cx="18" cy="18" r="14" fill="none" stroke="var(--accent-red)" stroke-width="2.4"
+                            stroke-linecap="round" stroke-dasharray="88" stroke-dashoffset="1"
+                            transform="rotate(-90 18 18)" style="transition: stroke-dashoffset 0.5s cubic-bezier(0.22, 1, 0.36, 1);"></circle>
+                    </svg>
+                </div>
+
+                <div class="w-full h-[3px] rounded-full bg-[var(--track-bg)] overflow-hidden">
+                    <div id="cardScoreBar" class="h-full bg-[var(--fg-primary)] rounded-full transition-all duration-500" style="width: 99%;"></div>
+                </div>
+            </aside>
+
+            <!-- 3) BOTTOM-RIGHT FLOATING 3D BADGE: 16:9 -> 9:16 AUTO-FRAME (TOP CAM / BOTTOM GAME) -->
+            <aside aria-label="Auto-Frame 16:9 to 9:16"
+                class="telemetry-card-3d card-pos-reframe flex flex-col gap-2 p-3.5">
+                <div class="flex items-center justify-between">
+                    <span class="font-mono-tech text-[8.5px] font-semibold tracking-widest text-[var(--fg-secondary)]">AUTO-FRAME</span>
+                    <span class="font-mono-tech text-[9px] font-bold text-[var(--fg-primary)]">16:9 &rarr; 9:16</span>
+                </div>
+
+                <!-- 16:9 Source -> 9:16 Top Facecam + Bottom Gameplay Diagram -->
+                <div class="flex items-center justify-between gap-2 py-0.5">
+                    <!-- 16:9 Stream Source -->
+                    <div class="relative w-[78px] h-[46px] rounded-lg border border-dashed border-[var(--border-dotted)] bg-[var(--screen-bg)] overflow-hidden">
+                        <div class="crop-scan-box absolute top-1 bottom-1 left-[22px] w-[24px] rounded-[4px] border border-[var(--accent-red)] bg-[var(--accent-red-soft)]"></div>
+                        <div class="absolute top-1.5 left-1.5 w-[16px] h-[12px] rounded-[3px] border border-[var(--fg-primary)] opacity-80"></div>
+                        <span class="absolute bottom-1 left-1.5 font-mono-tech text-[6.5px] text-[var(--fg-muted)]">16:9</span>
+                    </div>
+
+                    <span class="font-mono-tech text-[11px] font-bold text-[var(--accent-red)]">&rarr;</span>
+
+                    <!-- 9:16 Vertical Output (Top 38% CAM, Bottom 62% GAME) -->
+                    <div class="relative w-[32px] h-[52px] rounded-lg border border-[var(--fg-primary)] bg-[var(--screen-bg)] overflow-hidden flex flex-col">
+                        <!-- TOP: Streamer Facecam -->
+                        <div class="h-[38%] w-full border-b border-dashed border-[var(--border-dotted)] flex items-center justify-center bg-[var(--accent-red-soft)]">
+                            <span class="w-2.5 h-2.5 rounded-full border border-[var(--fg-primary)]"></span>
+                        </div>
+                        <!-- BOTTOM: Gameplay -->
+                        <div class="h-[62%] w-full flex items-center justify-center">
+                            <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-red)]"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between">
+                    <span class="font-mono-tech text-[8px] text-[var(--fg-muted)]">TOP CAM &bull; BOTTOM GAME</span>
+                    <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-red)]"></span>
+                </div>
+            </aside>
+
+            <!-- ===============================================================
+                 MINIMALIST 12PX-DEPTH 3D PHONE CHASSIS
+                 =============================================================== -->
+            <div class="phone-3d-body">
+                <!-- Back Face (-6px) -->
+                <div class="phone-back-face"></div>
+
+                <!-- 7 Metallic Slices Forming 12px Thickness with Rounded Corners -->
+                <div class="chassis-slice" style="transform: translateZ(-4.5px);"></div>
+                <div class="chassis-slice" style="transform: translateZ(-3px);"></div>
+                <div class="chassis-slice" style="transform: translateZ(-1.5px);"></div>
+                <div class="chassis-slice" style="transform: translateZ(0px);"></div>
+                <div class="chassis-slice" style="transform: translateZ(1.5px);"></div>
+                <div class="chassis-slice" style="transform: translateZ(3px);"></div>
+                <div class="chassis-slice" style="transform: translateZ(4.5px);"></div>
+
+                <!-- Side Hardware Buttons -->
+                <div class="side-btn side-btn-vol-up"></div>
+                <div class="side-btn side-btn-vol-down"></div>
+                <div class="side-btn side-btn-power"></div>
+
+                <!-- Front Glass & 9:16 Vertical Clip Screen (+6px) -->
+                <div class="phone-front-face">
+                    <div class="phone-bezel">
+                        <div id="phoneScreen" class="phone-screen" role="region" aria-label="Automated Viral Clip Feed">
+
+                            <!-- Top-Corner Streamer Cam Indicators (CAM + REC + Mini EQ) -->
+                            <div class="absolute top-2.5 left-2.5 right-2.5 z-30 flex items-center justify-between pointer-events-none">
+                                <div class="glass-pill flex items-center gap-1.5 px-2 py-0.5 rounded-full">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-red)] rec-pulse"></span>
+                                    <span class="font-mono-tech text-[8.5px] font-bold tracking-widest text-[var(--fg-primary)]">CAM</span>
+                                    <span id="clipTimerLabel" class="font-mono-tech text-[8.5px] text-[var(--fg-secondary)] border-l border-[var(--border-subtle)] pl-1.5">00:14</span>
+                                </div>
+
+                                <!-- Mini Live Audio EQ Bars (GPU scaleY animated) -->
+                                <div class="glass-pill flex items-end gap-1 h-[22px] px-2 py-1 rounded-full" aria-hidden="true">
+                                    <span class="mini-eq-bar w-[2px] h-3 rounded-full bg-[var(--fg-primary)] origin-bottom will-change-transform"></span>
+                                    <span class="mini-eq-bar w-[2px] h-3 rounded-full bg-[var(--accent-red)] origin-bottom will-change-transform"></span>
+                                    <span class="mini-eq-bar w-[2px] h-3 rounded-full bg-[var(--fg-primary)] origin-bottom will-change-transform"></span>
+                                    <span class="mini-eq-bar w-[2px] h-3 rounded-full bg-[var(--fg-secondary)] origin-bottom will-change-transform"></span>
+                                </div>
+                            </div>
+
+                            <!-- Infinite Vertical Feed Viewport (4 Viral Clips) -->
+                            <div id="feedViewport" class="relative w-full h-full overflow-hidden"></div>
+
+                            <!-- Right-Edge Minimal Vertical Pagination Dots -->
+                            <nav id="edgePagination" class="edge-pagination" aria-label="Clip Selector">
+                                <button type="button" class="edge-dot is-active" data-index="0" aria-label="Clip 1: FPS Clutch"></button>
+                                <button type="button" class="edge-dot" data-index="1" aria-label="Clip 2: Boss Defeat"></button>
+                                <button type="button" class="edge-dot" data-index="2" aria-label="Clip 3: Funny Fail"></button>
+                                <button type="button" class="edge-dot" data-index="3" aria-label="Clip 4: Last-Second Goal"></button>
+                            </nav>
+
+                            <!-- Auto-Scroll Swipe-Up Pulse Indicator -->
+                            <div id="swipePulseRing" class="swipe-pulse-ring" aria-hidden="true"></div>
+
+                            <!-- Bottom Auto-Scroll Progress Bar (GPU transform driven) -->
+                            <div class="absolute bottom-2 left-3 right-3 z-30 pointer-events-none">
+                                <div id="clipProgressTrack" class="relative w-full h-[3.5px] rounded-full bg-[var(--track-bg)] overflow-visible">
+                                    <div id="clipProgressBar" class="w-full h-full rounded-full bg-[var(--fg-primary)] origin-left will-change-transform" style="transform: scaleX(0);"></div>
+                                    <span id="clipProgressDot" class="absolute left-0 top-1/2 -ml-[3.5px] w-[7px] h-[7px] rounded-full bg-[var(--accent-red)] shadow-[0_0_8px_var(--accent-red-glow)] will-change-transform" style="transform: translate3d(0, -50%, 0);"></span>
+                                </div>
+                            </div>
+
+                            <!-- Dynamic Glass Reflection Synced to 3D Sway -->
+                            <div id="glassReflection" class="glass-reflection"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dynamic 3D Ground Shadow -->
+            <div id="groundShadow" class="floating-ground-shadow"></div>
+        </div>
+    </main>
+
+    <!-- =======================================================================
+         MINIMAL BOTTOM CONTROL BAR
+         ======================================================================= -->
+    <div id="controlBar"
+        class="control-bar fixed bottom-4 left-1/2 -translate-x-1/2 z-40 flex items-center gap-1 p-1.5 rounded-full">
+
+        <!-- Dark / Light Theme -->
+        <button id="themeToggleBtn" type="button"
+            class="ctrl-btn px-3 py-1.5 font-mono-tech text-[10.5px] font-medium flex items-center gap-1.5 cursor-pointer"
+            title="Toggle Theme">
+            <span class="w-2.5 h-2.5 rounded-full border border-current inline-block relative overflow-hidden">
+                <span class="absolute inset-y-0 left-0 w-1/2 bg-current"></span>
+            </span>
+            <span id="themeLabel">Dark</span>
+        </button>
+
+        <span class="w-px h-3.5 bg-[var(--border-subtle)]"></span>
+
+        <!-- Toggle Floating Badges -->
+        <button id="badgesToggleBtn" type="button"
+            class="ctrl-btn is-active hidden lg:flex px-3 py-1.5 font-mono-tech text-[10.5px] font-medium items-center gap-1.5 cursor-pointer"
+            title="Toggle Floating 3D Telemetry Badges">
+            <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+            <span>Badges</span>
+        </button>
+
+        <span class="hidden lg:inline-block w-px h-3.5 bg-[var(--border-subtle)]"></span>
+
+        <!-- Embed Modal -->
+        <button id="embedModalBtn" type="button"
+            class="ctrl-btn px-3 py-1.5 font-mono-tech text-[10.5px] font-medium flex items-center gap-1.5 cursor-pointer"
+            title="View iframe embed code">
+            <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-red)]"></span>
+            <span>Embed</span>
+        </button>
+    </div>
+
+    <!-- =======================================================================
+         IFRAME EMBED MODAL
+         ======================================================================= -->
+    <div id="embedModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+        <div class="w-full max-w-lg rounded-2xl p-5 border border-[var(--border-subtle)] shadow-2xl"
+             style="background: var(--surface-modal); color: var(--fg-primary);">
+            <div class="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-[var(--accent-red)]"></span>
+                    <h2 class="font-mono-tech text-xs font-bold tracking-widest uppercase">Embed on Landing Page</h2>
+                </div>
+                <button id="closeEmbedBtn" type="button"
+                    class="font-mono-tech text-[11px] px-2.5 py-1 rounded-lg border border-[var(--border-subtle)] text-[var(--fg-secondary)] hover:text-[var(--fg-primary)] cursor-pointer">
+                    Close
+                </button>
+            </div>
+
+            <p class="text-xs text-[var(--fg-secondary)] leading-relaxed mt-3">
+                Paste the <code class="font-mono-tech text-[var(--fg-primary)]">&lt;iframe&gt;</code> snippet below into your landing page hero section. Supports theme, badges, controls, and transparent background URL params:
+            </p>
+
+            <!-- Quick Embed Options -->
+            <div class="mt-3 flex flex-wrap items-center gap-2">
+                <label class="inline-flex items-center gap-2 font-mono-tech text-[11px] text-[var(--fg-secondary)] cursor-pointer select-none">
+                    <input id="embedTransparentCheck" type="checkbox" checked class="accent-[#ff2a3c] cursor-pointer">
+                    <span>Transparent Background (transparent=1)</span>
+                </label>
+                <label class="inline-flex items-center gap-2 font-mono-tech text-[11px] text-[var(--fg-secondary)] cursor-pointer select-none ml-2">
+                    <input id="embedHideCtrlCheck" type="checkbox" checked class="accent-[#ff2a3c] cursor-pointer">
+                    <span>Hide Controls (controls=0)</span>
+                </label>
+            </div>
+
+            <div class="mt-3 rounded-xl p-3 border border-[var(--border-subtle)] overflow-x-auto"
+                 style="background: var(--screen-bg);">
+                <pre id="embedCodePre" class="font-mono-tech text-[11px] leading-relaxed text-[var(--fg-primary)] whitespace-pre-wrap break-all"></pre>
+            </div>
+
+            <div class="mt-4 flex items-center justify-between gap-3">
+                <span id="copyStatusMsg" class="font-mono-tech text-[10.5px] text-[var(--fg-muted)]">
+                    Params: theme, badges, controls, transparent
+                </span>
+                <button id="copyCodeBtn" type="button"
+                    class="px-4 py-2 rounded-xl font-mono-tech text-[11px] font-bold tracking-wider cursor-pointer active:scale-95 transition"
+                    style="background: var(--ctrl-active-bg); color: var(--ctrl-active-fg);">
+                    Copy Code
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================================
+           OTOMATİK KLİP — 3D ÇAPRAZ SALINIMLI 60FPS HERO MOTORU
+           - Üst %38 Yayıncı Facecam + Alt %62 Oyun (Dot-Matrix / Halftone Canvas)
+           - 4 Viral Klip Sonsuz Dikey Akış + Quintic Ease-In-Out Otomatik Kaydırma
+           - Kendi Kendine Sağa-Sola Salınan Çapraz 3D Perspektif + Cam Yansıması
+           ========================================================================= */
+        (function () {
+            'use strict';
+
+            // ---------------------------------------------------------------------
+            // 1. 4 VIRAL CLIP DEFINITIONS (ENGLISH)
+            // ---------------------------------------------------------------------
+            const CLIPS = [
+                {
+                    id: 'fps',
+                    handle: '@your_channel',
+                    views: 'auto-clipped',
+                    likes: '',
+                    comments: '',
+                    score: 99,
+                    category: 'CLUTCH',
+                    dbPeak: '+19dB',
+                    startSec: 14,
+                    captions: [
+                        { start: 0.0, end: 1.25, words: ['LAST', 'ENEMY...'] },
+                        { start: 1.25, end: 2.85, words: ['1v4', 'CLUTCH?!'] },
+                        { start: 2.85, end: 4.30, words: ['NO', 'WAY!!'] }
+                    ]
+                },
+                {
+                    id: 'boss',
+                    handle: '@your_channel',
+                    views: 'auto-clipped',
+                    likes: '',
+                    comments: '',
+                    score: 97,
+                    category: 'BOSS',
+                    dbPeak: '+17dB',
+                    startSec: 27,
+                    captions: [
+                        { start: 0.0, end: 1.35, words: ['ONE', 'HP', 'LEFT!'] },
+                        { start: 1.35, end: 2.85, words: ['BOSS', 'DOWN!'] },
+                        { start: 2.85, end: 4.30, words: ['LET\'S', 'GOOO!'] }
+                    ]
+                },
+                {
+                    id: 'fail',
+                    handle: '@your_channel',
+                    views: 'auto-clipped',
+                    likes: '',
+                    comments: '',
+                    score: 96,
+                    category: 'FAIL',
+                    dbPeak: '+21dB',
+                    startSec: 41,
+                    captions: [
+                        { start: 0.0, end: 1.35, words: ['WATCH', 'THIS...'] },
+                        { start: 1.35, end: 2.50, words: ['WAIT', 'WAIT...'] },
+                        { start: 2.50, end: 4.30, words: ['NO', 'WAY!!'] }
+                    ]
+                },
+                {
+                    id: 'goal',
+                    handle: '@your_channel',
+                    views: 'auto-clipped',
+                    likes: '',
+                    comments: '',
+                    score: 98,
+                    category: 'ARENA',
+                    dbPeak: '+20dB',
+                    startSec: 54,
+                    captions: [
+                        { start: 0.0, end: 1.30, words: ['00:01', 'LEFT!'] },
+                        { start: 1.30, end: 2.80, words: ['BUZZER', 'BEATER!'] },
+                        { start: 2.80, end: 4.30, words: ['INSANE', 'GOAL!'] }
+                    ]
+                }
+            ];
+
+            const CLIP_COUNT = CLIPS.length;
+            const AUTO_SCROLL_INTERVAL = 4.2; // ~4.2 saniyede bir otomatik kaydırma
+            const SCROLL_TRANSITION_DUR = 0.82; // Akıcı quintic ease-in-out geçiş süresi (sn)
+
+            // ---------------------------------------------------------------------
+            // 2. URL PARAMETRELERİ VE DURUM YÖNETİMİ
+            // ---------------------------------------------------------------------
+            const params = new URLSearchParams(window.location.search);
+            const startTheme = params.get('theme') === 'light' ? 'light' : 'dark';
+            const startTransparent = params.get('transparent') === '1';
+
+            // The phone and its three cards need about 760 px. Narrower frames (the desktop page gives this scene
+            // ~590 px next to the heading) scale the whole composition down instead of dropping the cards, so every
+            // screen size shows the same picture. Below 560 px (phones) the cards are left out.
+            const SCENE_W = 760, CARDS_MIN_W = 560;
+            let sceneFit = 1;
+            function fitScene() {
+                const w = window.innerWidth;
+                const on = w >= CARDS_MIN_W;
+                document.body.classList.toggle('cards-off', !on);
+                sceneFit = on ? Math.min(1, (w - 16) / SCENE_W) : 1;
+            }
+            fitScene();
+            window.addEventListener('resize', fitScene);
+
+            const state = {
+                theme: startTheme,
+                themeBlend: startTheme === 'light' ? 1 : 0,
+                transparent: startTransparent,
+                badgesVisible: params.get('badges') !== '0',
+                autoScroll: params.get('autoplay') !== '0',
+                controlsVisible: params.get('controls') !== '0',
+
+                // Sonsuz Dikey Akış ve Quintic Geçiş Durumu
+                scrollPos: 0,
+                targetPos: 0,
+                activeIndex: 0,
+                clipElapsed: 0,
+                swipePulsePlayed: false,
+
+                // Otomatik / Buton Geçişi İçin Pürüzsüz Quintic Easing Durumu
+                isTweening: false,
+                tweenStartPos: 0,
+                tweenEndPos: 0,
+                tweenElapsed: 0,
+
+                // Manuel Sürükleme / Tekerlek Durumu
+                isDragging: false,
+                dragStartY: 0,
+                dragLastY: 0,
+                dragStartScroll: 0,
+                dragVelocity: 0,
+                wheelLockUntil: 0,
+                manualPauseUntil: 0,
+
+                // Yumuşak Fare Paralaksı (otomatik salınımın üzerine nazikçe eklenir)
+                mouseNormX: 0,
+                mouseNormY: 0,
+                smoothMouseX: 0,
+                smoothMouseY: 0,
+
+                // Viral Skor Sayacı Yuvarlanması
+                displayedScore: CLIPS[0].score,
+                targetScore: CLIPS[0].score,
+
+                time: 0
+            };
+
+            // ---------------------------------------------------------------------
+            // 3. RENK PALETLERİ & 3x5 DOT-MATRIX BITMAP FONT
+            // ---------------------------------------------------------------------
+            const DARK_PAL = {
+                bg: [12, 12, 15],
+                empty: [25, 25, 31],
+                dim: [60, 60, 72],
+                mid: [138, 138, 154],
+                bright: [244, 244, 246],
+                redDim: [138, 22, 34],
+                red: [255, 42, 60]
+            };
+
+            const LIGHT_PAL = {
+                bg: [240, 240, 236],
+                empty: [222, 222, 216],
+                dim: [172, 172, 166],
+                mid: [86, 86, 94],
+                bright: [18, 18, 21],
+                redDim: [242, 132, 142],
+                red: [255, 42, 60]
+            };
+
+            const FONT_3X5 = {
+                '0': ['111', '101', '101', '101', '111'],
+                '1': ['010', '110', '010', '010', '111'],
+                '4': ['101', '101', '111', '001', '001'],
+                'A': ['010', '101', '111', '101', '101'],
+                'B': ['110', '101', '110', '101', '110'],
+                'C': ['111', '100', '100', '100', '111'],
+                'D': ['110', '101', '101', '101', '110'],
+                'E': ['111', '100', '110', '100', '111'],
+                'G': ['111', '100', '101', '101', '111'],
+                'L': ['100', '100', '100', '100', '111'],
+                'N': ['111', '101', '101', '101', '101'],
+                'O': ['111', '101', '101', '101', '111'],
+                'S': ['111', '100', '111', '001', '111'],
+                'V': ['101', '101', '101', '101', '010'],
+                'W': ['101', '101', '111', '111', '101'],
+                ':': ['000', '010', '000', '010', '000'],
+                '!': ['010', '010', '010', '000', '010'],
+                ' ': ['000', '000', '000', '000', '000']
+            };
+
+            function lerp(a, b, t) { return a + (b - a) * t; }
+            function mod(n, m) { return ((n % m) + m) % m; }
+            function easeInOutQuint(t) {
+                return t < 0.5 ? 16 * t * t * t * t * t : 1 - Math.pow(-2 * t + 2, 5) / 2;
+            }
+            function blendRgb(a, b, t) {
+                return `rgb(${Math.round(lerp(a[0], b[0], t))},${Math.round(lerp(a[1], b[1], t))},${Math.round(lerp(a[2], b[2], t))})`;
+            }
+
+            // Cached palette to avoid per-frame object & string allocations once theme blend settles
+            let cachedPalette = null;
+            let lastThemeBlend = -1;
+
+            function getPalette(t) {
+                if (cachedPalette && Math.abs(t - lastThemeBlend) < 0.001) {
+                    return cachedPalette;
+                }
+                lastThemeBlend = t;
+                cachedPalette = {
+                    bg: blendRgb(DARK_PAL.bg, LIGHT_PAL.bg, t),
+                    empty: blendRgb(DARK_PAL.empty, LIGHT_PAL.empty, t),
+                    dim: blendRgb(DARK_PAL.dim, LIGHT_PAL.dim, t),
+                    mid: blendRgb(DARK_PAL.mid, LIGHT_PAL.mid, t),
+                    bright: blendRgb(DARK_PAL.bright, LIGHT_PAL.bright, t),
+                    redDim: blendRgb(DARK_PAL.redDim, LIGHT_PAL.redDim, t),
+                    red: blendRgb(DARK_PAL.red, LIGHT_PAL.red, t)
+                };
+                return cachedPalette;
+            }
+
+            // ---------------------------------------------------------------------
+            // 4. DOM REFERENCES & SLIDE BUILDER
+            // ---------------------------------------------------------------------
+            const phone3DRig = document.getElementById('phone3DRig');
+            const phoneScreen = document.getElementById('phoneScreen');
+            const feedViewport = document.getElementById('feedViewport');
+            const glassReflection = document.getElementById('glassReflection');
+            const groundShadow = document.getElementById('groundShadow');
+            const swipePulseRing = document.getElementById('swipePulseRing');
+            const clipProgressTrack = document.getElementById('clipProgressTrack');
+            const clipProgressBar = document.getElementById('clipProgressBar');
+            const clipProgressDot = document.getElementById('clipProgressDot');
+            const clipTimerLabel = document.getElementById('clipTimerLabel');
+            const edgeDots = Array.from(document.querySelectorAll('.edge-dot'));
+            const miniEqBars = Array.from(document.querySelectorAll('.mini-eq-bar'));
+
+            const audioWaveCanvas = document.getElementById('audioWaveCanvas');
+            const audioWaveCtx = audioWaveCanvas.getContext('2d');
+            const cardDbReadout = document.getElementById('cardDbReadout');
+            const cardAudioState = document.getElementById('cardAudioState');
+            const cardScoreNum = document.getElementById('cardScoreNum');
+            const cardScoreBar = document.getElementById('cardScoreBar');
+            const cardCategoryTag = document.getElementById('cardCategoryTag');
+            const scoreRingArc = document.getElementById('scoreRingArc');
+
+            const slides = [];
+            let feedTrack = null;
+
+            function buildSlides() {
+                feedViewport.innerHTML = '';
+                slides.length = 0;
+
+                feedTrack = document.createElement('div');
+                feedTrack.className = 'feed-track';
+                feedViewport.appendChild(feedTrack);
+
+                // 4 klip + sıfır atlamalı sonsuz döngü için klonlanmış 1. klip (5. slayt)
+                const renderList = [...CLIPS, CLIPS[0]];
+
+                renderList.forEach((clip, idx) => {
+                    const clipIndex = idx % CLIP_COUNT;
+                    const el = document.createElement('section');
+                    el.className = 'clip-slide';
+                    el.style.top = `${idx * 100}%`;
+                    el.dataset.index = clipIndex;
+
+                    el.innerHTML = `
+                        <!-- 60fps Dot-Matrix / Halftone Canvas (Üst %38 Yayıncı / Alt %62 Oyun) -->
+                        <canvas class="clip-canvas"></canvas>
+
+                        <!-- %38 Noktalı Bölme Çizgisi -->
+                        <div class="split-divider"></div>
+
+                        <!-- Merkez Bölme Çizgisinde Kinetik Altyazılar -->
+                        <div class="subtitle-stage">
+                            <div class="subtitle-pill" data-sub-pill></div>
+                        </div>
+
+                        <!-- Sağ Alt Minimal Etkileşim Sütunu -->
+                        <div class="absolute right-4 bottom-11 z-20 flex flex-col items-center gap-2.5 pointer-events-none">
+                            <div class="flex flex-col items-center gap-0.5">
+                                <div class="action-circle">
+                                    <span class="heart-dot" style="--dx:-5px; animation-delay:0s; top:5px;"></span>
+                                    <span class="heart-dot" style="--dx:5px; animation-delay:0.65s; top:7px;"></span>
+                                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                                        <path d="M8 13.5L2.4 8.2C1.2 7 1.2 5 2.4 3.8C3.5 2.7 5.3 2.7 6.5 3.8L8 5.2L9.5 3.8C10.7 2.7 12.5 2.7 13.6 3.8C14.8 5 14.8 7 13.6 8.2L8 13.5Z"
+                                            fill="var(--accent-red)" stroke="var(--accent-red)" stroke-width="1.2" stroke-linejoin="round"/>
+                                    </svg>
+                                </div>
+                                <span class="font-mono-tech text-[8.5px] font-semibold text-[var(--fg-primary)]">${clip.likes}</span>
+                            </div>
+
+                            <div class="flex flex-col items-center gap-0.5">
+                                <div class="action-circle">
+                                    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                                        <path d="M3 4.5C3 3.67 3.67 3 4.5 3H11.5C12.33 3 13 3.67 13 4.5V9.5C13 10.33 12.33 11 11.5 11H6.5L3.5 13.2V11H4.5"
+                                            stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <circle cx="6.2" cy="7" r="0.85" fill="currentColor"/>
+                                        <circle cx="8" cy="7" r="0.85" fill="currentColor"/>
+                                        <circle cx="9.8" cy="7" r="0.85" fill="currentColor"/>
+                                    </svg>
+                                </div>
+                                <span class="font-mono-tech text-[8.5px] text-[var(--fg-secondary)]">${clip.comments}</span>
+                            </div>
+
+                            <div class="action-circle">
+                                <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                                    <path d="M12.8 3.2L6.6 9.4M12.8 3.2L9.2 13L6.6 9.4L3 6.8L12.8 3.2Z"
+                                        stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <!-- Sol Alt Yayıncı @handle ve Mini Viral Skor Rozeti -->
+                        <div class="absolute left-3 right-14 bottom-5 z-20 flex flex-col gap-1 pointer-events-none">
+                            <div class="inline-flex items-center gap-1.5 self-start px-2 py-0.5 rounded-full glass-pill">
+                                <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-red)]"></span>
+                                <span class="font-mono-tech text-[8.5px] font-bold tracking-wider text-[var(--fg-primary)]">${clip.score} HYPE</span>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="font-mono-tech text-[10.5px] font-bold text-[var(--fg-primary)]">${clip.handle}</span>
+                                <span class="font-mono-tech text-[9px] text-[var(--fg-secondary)]">&bull; ${clip.views}</span>
+                            </div>
+                        </div>
+                    `;
+
+                    feedTrack.appendChild(el);
+
+                    const canvas = el.querySelector('.clip-canvas');
+                    slides.push({
+                        trackIndex: idx,
+                        clipIndex,
+                        clip,
+                        el,
+                        canvas,
+                        ctx: canvas.getContext('2d', { alpha: false }),
+                        subPill: el.querySelector('[data-sub-pill]'),
+                        lastSubIdx: -1,
+                        lastWordIdx: -1,
+                        width: 280,
+                        height: 530
+                    });
+                });
+            }
+
+            // ---------------------------------------------------------------------
+            // 5. DOT-MATRIX / HALFTONE CANVAS RENDER MOTORU (ÜST %38 CAM / ALT %62 OYUN)
+            // ---------------------------------------------------------------------
+            const GRID_COLS = 32;
+            const GRID_ROWS = 58;
+            const SPLIT_ROW = 22; // Üst 0..21 Yayıncı (%38), Alt 23..57 Oyun (%62)
+
+            const cellVal = new Float32Array(GRID_COLS * GRID_ROWS);
+            const cellRed = new Float32Array(GRID_COLS * GRID_ROWS);
+
+            // Pre-allocated bucket buffers to prevent per-frame GC allocations
+            const gridBuckets = {
+                empty: [],
+                dim: [],
+                mid: [],
+                bright: [],
+                redDim: [],
+                red: []
+            };
+            const waveBuckets = { idle: [], norm: [], peak: [] };
+
+            // Cached layout measurements (updated only on resize, never inside rAF)
+            let progressTrackWidth = 240;
+            let audioWaveW = 0;
+            let audioWaveH = 0;
+            let lastTimerStr = '';
+            let lastAudioClimax = null;
+
+            function clearGrid() {
+                cellVal.fill(0);
+                cellRed.fill(0);
+            }
+
+            function plot(c, r, val, red, minR, maxR) {
+                const ci = Math.round(c);
+                const ri = Math.round(r);
+                if (ci < 0 || ci >= GRID_COLS || ri < minR || ri > maxR) return;
+                const i = ri * GRID_COLS + ci;
+                if (val > cellVal[i]) cellVal[i] = val;
+                if (red && red > cellRed[i]) cellRed[i] = red;
+            }
+
+            function plotDisc(cx, cy, radius, val, red, minR, maxR) {
+                const r0 = Math.max(minR, Math.floor(cy - radius - 1));
+                const r1 = Math.min(maxR, Math.ceil(cy + radius + 1));
+                const c0 = Math.max(0, Math.floor(cx - radius - 1));
+                const c1 = Math.min(GRID_COLS - 1, Math.ceil(cx + radius + 1));
+                for (let r = r0; r <= r1; r++) {
+                    for (let c = c0; c <= c1; c++) {
+                        const d = Math.hypot(c - cx, r - cy);
+                        if (d <= radius) {
+                            const f = 1 - (d / (radius + 0.35)) * 0.45;
+                            const i = r * GRID_COLS + c;
+                            if (val * f > cellVal[i]) cellVal[i] = val * f;
+                            if (red > 0 && red * f > cellRed[i]) cellRed[i] = red * f;
+                        }
+                    }
+                }
+            }
+
+            function plotRing(cx, cy, radius, thick, val, red, minR, maxR) {
+                const r0 = Math.max(minR, Math.floor(cy - radius - thick - 1));
+                const r1 = Math.min(maxR, Math.ceil(cy + radius + thick + 1));
+                const c0 = Math.max(0, Math.floor(cx - radius - thick - 1));
+                const c1 = Math.min(GRID_COLS - 1, Math.ceil(cx + radius + thick + 1));
+                for (let r = r0; r <= r1; r++) {
+                    for (let c = c0; c <= c1; c++) {
+                        const d = Math.abs(Math.hypot(c - cx, r - cy) - radius);
+                        if (d <= thick) {
+                            const f = 1 - d / (thick + 0.01);
+                            const i = r * GRID_COLS + c;
+                            if (val * f > cellVal[i]) cellVal[i] = val * f;
+                            if (red > 0 && red * f > cellRed[i]) cellRed[i] = red * f;
+                        }
+                    }
+                }
+            }
+
+            function plotLine(x0, y0, x1, y1, val, red, minR, maxR) {
+                const steps = Math.max(Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 1.45), 1);
+                for (let s = 0; s <= steps; s++) {
+                    const t = s / steps;
+                    plot(lerp(x0, x1, t), lerp(y0, y1, t), val, red, minR, maxR);
+                }
+            }
+
+            function plotText(str, col, row, val, red, minR, maxR) {
+                let cx = Math.round(col);
+                const sy = Math.round(row);
+                for (let k = 0; k < str.length; k++) {
+                    const g = FONT_3X5[str[k]] || FONT_3X5[' '];
+                    for (let gy = 0; gy < 5; gy++) {
+                        for (let gx = 0; gx < 3; gx++) {
+                            if (g[gy][gx] === '1') plot(cx + gx, sy + gy, val, red, minR, maxR);
+                        }
+                    }
+                    cx += 4;
+                }
+            }
+
+            /**
+             * ÜST BÖLÜM (0..21 SATIR = %38): YAYINCI FACECAM
+             * Kulaklıklı, boom mikrofonlu ve aşağıdaki oyunla canlı tepki veren yayıncı
+             */
+            function renderTopStreamerCam(tNorm, mode, gTime) {
+                const minR = 0;
+                const maxR = SPLIT_ROW - 1;
+                const baseX = 15.5;
+                const baseY = 12.2;
+
+                let dx = 0;
+                let dy = 0;
+                let mouth = 0;
+                let armsUp = 0;
+                let fistPump = 0;
+                let facepalm = 0;
+                let hype = 0;
+
+                if (mode === 'fps') {
+                    // İlk yarıda odaklanıp ekrana yaklaşır, 0.56 sonrası zıplayarak kutlar
+                    const peak = tNorm > 0.56 ? Math.min(1, (tNorm - 0.56) / 0.14) : 0;
+                    dy = peak > 0
+                        ? -1.6 * Math.sin(peak * Math.PI * 0.5) + Math.sin(gTime * 22) * 0.45 * peak
+                        : 0.4 * Math.sin(tNorm * Math.PI);
+                    dx = peak > 0 ? Math.sin(gTime * 17) * 0.55 * peak : 0;
+                    mouth = peak;
+                    armsUp = peak * 0.65;
+                    hype = peak;
+                } else if (mode === 'boss') {
+                    // 0.54 sonrası iki kol havada zafer çığlığı
+                    const win = tNorm > 0.54 ? Math.min(1, (tNorm - 0.54) / 0.14) : 0;
+                    dy = -1.2 * win - Math.abs(Math.sin(gTime * 14)) * 0.65 * win;
+                    armsUp = win;
+                    mouth = win;
+                    hype = win;
+                } else if (mode === 'fail') {
+                    // 0.54 sonrası şok ve gülerek facepalm
+                    const fail = tNorm > 0.54 ? Math.min(1, (tNorm - 0.54) / 0.14) : 0;
+                    dy = fail * 1.1 + Math.sin(gTime * 24) * 0.55 * fail;
+                    dx = Math.sin(gTime * 18) * 0.7 * fail;
+                    facepalm = fail;
+                    mouth = fail * 0.8;
+                    hype = fail;
+                } else {
+                    // Clip 4 (Arena Golü): 0.54 sonrası yumruk havada hype kutlaması
+                    const goal = tNorm > 0.54 ? Math.min(1, (tNorm - 0.54) / 0.14) : 0;
+                    dy = -1.1 * goal + Math.sin(gTime * 19) * 0.45 * goal;
+                    dx = Math.cos(gTime * 14) * 0.4 * goal;
+                    fistPump = goal;
+                    mouth = goal;
+                    hype = goal;
+                }
+
+                const hx = baseX + dx;
+                const hy = baseY + dy;
+
+                // Yayıncı odası ambiyans arka ışık dalgası (hype anında kırmızı nabız)
+                if (hype > 0.15) {
+                    for (let r = minR + 2; r <= maxR; r++) {
+                        for (let c = 1; c < GRID_COLS - 1; c++) {
+                            const d = Math.hypot(c - hx, (r - hy) * 1.15);
+                            if (d > 6.5 && d < 14) {
+                                const w = (Math.sin(d * 1.1 - gTime * 11) * 0.5 + 0.5) * hype;
+                                plot(c, r, w * 0.34, w * 0.48, minR, maxR);
+                            }
+                        }
+                    }
+                }
+
+                // Omuz ve üst gövde
+                for (let r = Math.round(hy + 3.8); r <= maxR; r++) {
+                    const spread = 5.4 + (r - (hy + 3.8)) * 0.68;
+                    for (let c = Math.floor(hx - spread); c <= Math.ceil(hx + spread); c++) {
+                        const edge = Math.abs(c - hx) / spread;
+                        plot(c, r, edge > 0.76 ? 0.86 : 0.42, 0, minR, maxR);
+                    }
+                }
+
+                // Kafa silüeti
+                plotDisc(hx, hy, 3.6, 0.78, 0, minR, maxR);
+
+                // Kulaklık üst kafa bandı
+                for (let a = Math.PI * 1.08; a <= Math.PI * 1.92; a += 0.14) {
+                    plot(hx + Math.cos(a) * 4.4, hy + Math.sin(a) * 4.2, 1.0, 0, minR, maxR);
+                }
+
+                // Kulaklık yan kapakları (hype anında kırmızı LED yanar)
+                plotDisc(hx - 4.3, hy + 0.2, 1.35, 1.0, hype * 0.75, minR, maxR);
+                plotDisc(hx + 4.3, hy + 0.2, 1.35, 1.0, hype * 0.75, minR, maxR);
+
+                // Göz parıltısı (monitör ışığı)
+                if (facepalm < 0.45) {
+                    plot(hx - 1.3, hy - 0.5, 1.0, 0, minR, maxR);
+                    plot(hx + 1.3, hy - 0.5, 1.0, 0, minR, maxR);
+                }
+
+                // Ağız tepkisi
+                if (mouth > 0.25) {
+                    plotDisc(hx, hy + 1.6, 1.05 * mouth, 0.98, 0.92, minR, maxR);
+                } else {
+                    plotLine(hx - 1, hy + 1.6, hx + 1, hy + 1.6, 0.3, 0, minR, maxR);
+                }
+
+                // Boom Mikrofon Kolu (sol alttan ağza) + kırmızı kapsül ucu
+                plotLine(hx - 8.2, maxR, hx - 2.6, hy + 2.0, 0.86, 0, minR, maxR);
+                plot(hx - 2.2, hy + 1.9, 1.0, 0.96, minR, maxR);
+
+                // İki kol havada zafer tepkisi (FPS & Boss)
+                if (armsUp > 0.15) {
+                    const lift = armsUp * 6.5;
+                    const wave = Math.sin(gTime * 16) * 1.0;
+                    plotLine(hx - 5.5, maxR, hx - 8.2 + wave, hy + 4.8 - lift, 0.95, 0, minR, maxR);
+                    plotLine(hx + 5.5, maxR, hx + 8.2 - wave, hy + 4.8 - lift, 0.95, 0, minR, maxR);
+                    plotDisc(hx - 8.2 + wave, hy + 4.4 - lift, 1.1, 1.0, 0.88, minR, maxR);
+                    plotDisc(hx + 8.2 - wave, hy + 4.4 - lift, 1.1, 1.0, 0.88, minR, maxR);
+                }
+
+                // Tek kol yumruk kaldırma (Arena Golü)
+                if (fistPump > 0.15) {
+                    const pumpY = hy + 3.5 - fistPump * 6.2 - Math.abs(Math.sin(gTime * 15)) * 1.4;
+                    plotLine(hx + 5.4, maxR, hx + 8.6, pumpY, 0.96, 0, minR, maxR);
+                    plotDisc(hx + 8.6, pumpY - 0.5, 1.35, 1.0, 0.95, minR, maxR);
+                }
+
+                // Gülerek Facepalm (Komik Fail)
+                if (facepalm > 0.22) {
+                    plotLine(hx + 5.0, maxR, hx + 0.8, hy + 0.1, 0.98, 0, minR, maxR);
+                    plotDisc(hx + 0.4, hy - 0.1, 1.45, 1.0, 0.88, minR, maxR);
+                }
+
+                // Sol alt köşede yayıncı mikro ses barı
+                for (let b = 0; b < 4; b++) {
+                    const hBar = 1.2 + Math.abs(Math.sin(gTime * 16 + b * 1.25)) * (2.5 + hype * 5.2);
+                    plotLine(2 + b, maxR - 1, 2 + b, maxR - 1 - hBar, 0.82, hBar > 5.0 ? 1.0 : 0, minR, maxR);
+                }
+            }
+
+            /**
+             * ALT BÖLÜM KLİP 1 (23..57 SATIR = %62): FPS 1v4 CLUTCH
+             */
+            function renderGameFPS(tNorm, gTime) {
+                const minR = SPLIT_ROW + 1;
+                const maxR = GRID_ROWS - 1;
+                const midY = 39.5;
+
+                // Taktiksel koridor perspektif çizgileri
+                plotLine(0, minR + 3, 11, midY - 2, 0.24, 0, minR, maxR);
+                plotLine(GRID_COLS - 1, minR + 3, 20, midY - 2, 0.24, 0, minR, maxR);
+                plotLine(0, maxR - 3, 11, midY + 3, 0.24, 0, minR, maxR);
+                plotLine(GRID_COLS - 1, maxR - 3, 20, midY + 3, 0.24, 0, minR, maxR);
+
+                // Radar tarama halkası
+                const radarR = (gTime * 8.2) % 16;
+                plotRing(15.5, midY, radarR, 0.7, Math.max(0, 0.42 - radarR * 0.025), 0, minR, maxR);
+
+                const enemies = [
+                    { x: 8.5 + Math.sin(gTime * 2.4) * 2.0, y: 37.5, hitAt: 0.24 },
+                    { x: 22.8 + Math.cos(gTime * 2.6) * 2.0, y: 36.2, hitAt: 0.44 },
+                    { x: 15.8 + Math.sin(gTime * 3.1) * 2.4, y: 41.2, hitAt: 0.58 }
+                ];
+
+                // Dürbün hedefleme ve geri tepme (recoil kick)
+                let aimX = 15.5;
+                let aimY = midY;
+                if (tNorm < 0.26) {
+                    const p = Math.min(1, tNorm / 0.22);
+                    aimX = lerp(15.5, enemies[0].x, p);
+                    aimY = lerp(midY, enemies[0].y, p);
+                } else if (tNorm < 0.46) {
+                    const p = Math.min(1, (tNorm - 0.26) / 0.16);
+                    aimX = lerp(enemies[0].x, enemies[1].x, p);
+                    aimY = lerp(enemies[0].y, enemies[1].y, p);
+                } else {
+                    const p = Math.min(1, (tNorm - 0.46) / 0.11);
+                    aimX = lerp(enemies[1].x, enemies[2].x, p);
+                    aimY = lerp(enemies[1].y, enemies[2].y, p);
+                }
+
+                // Ateş anı geri tepmesi + kırmızı parlama
+                const shotPulse = (Math.abs(tNorm - 0.24) < 0.045 || Math.abs(tNorm - 0.44) < 0.045 || Math.abs(tNorm - 0.58) < 0.055) ? 1.0 : 0;
+                aimY -= shotPulse * 1.4;
+
+                // Sağ üstte canlı kill noktaları (her elemede bir kırmızı nokta yanar)
+                enemies.forEach((en, kIdx) => {
+                    const eliminated = tNorm >= en.hitAt;
+                    const dotX = GRID_COLS - 4 - kIdx * 3;
+                    plotDisc(dotX, minR + 4, eliminated ? 0.95 : 0.55, eliminated ? 1.0 : 0.28, eliminated ? 1.0 : 0, minR, maxR);
+                });
+
+                enemies.forEach((en) => {
+                    if (tNorm < en.hitAt) {
+                        plotDisc(en.x, en.y - 1.3, 1.05, 0.88, 0.35, minR, maxR);
+                        plotLine(en.x, en.y, en.x, en.y + 2.8, 0.76, 0.2, minR, maxR);
+                    } else if (tNorm < en.hitAt + 0.18) {
+                        const b = (tNorm - en.hitAt) / 0.18;
+                        plotRing(en.x, en.y, 1.6 + b * 7.2, 1.0, 1.0 - b * 0.45, 1.0 - b * 0.25, minR, maxR);
+                        plotLine(en.x - 2.8, en.y - 2.8, en.x + 2.8, en.y + 2.8, 1.0, 1.0, minR, maxR);
+                        plotLine(en.x + 2.8, en.y - 2.8, en.x - 2.8, en.y + 2.8, 1.0, 1.0, minR, maxR);
+                    }
+                });
+
+                // Dürbün Reticle
+                plotRing(aimX, aimY, 4.4, 0.65, 0.94, shotPulse, minR, maxR);
+                plotLine(aimX - 7.8, aimY, aimX - 2.3, aimY, 0.84, shotPulse, minR, maxR);
+                plotLine(aimX + 2.3, aimY, aimX + 7.8, aimY, 0.84, shotPulse, minR, maxR);
+                plotLine(aimX, aimY - 7.2, aimX, aimY - 2.3, 0.84, shotPulse, minR, maxR);
+                plotLine(aimX, aimY + 2.3, aimX, aimY + 7.2, 0.84, shotPulse, minR, maxR);
+                plot(aimX, aimY, 1.0, 1.0, minR, maxR);
+
+                if (tNorm > 0.62) {
+                    const blink = Math.sin(gTime * 20) > -0.35 ? 1.0 : 0.55;
+                    plotText('1V4', 10, 28, 1.0, blink, minR, maxR);
+                    plotText('ACE!', 8, 45, 1.0, 0.35, minR, maxR);
+                }
+            }
+
+            /**
+             * ALT BÖLÜM KLİP 2 (23..57 SATIR = %62): BOSS ZAFERİ
+             */
+            function renderGameBoss(tNorm, gTime) {
+                const minR = SPLIT_ROW + 1;
+                const maxR = GRID_ROWS - 1;
+
+                // Üstte Parçalı Kırmızı Boss Can Barı (0.56'da sıfırlanır)
+                const hp = Math.max(0, 1 - Math.pow(Math.min(1, tNorm / 0.56), 1.35));
+                const bLeft = 4;
+                const bRight = GRID_COLS - 5;
+                const fillEnd = bLeft + Math.round((bRight - bLeft) * hp);
+                for (let c = bLeft; c <= bRight; c++) {
+                    if (c % 5 === 0) continue;
+                    const filled = c <= fillEnd && hp > 0.02;
+                    plot(c, minR + 4, filled ? 1.0 : 0.22, filled ? 1.0 : 0, minR, maxR);
+                    plot(c, minR + 5, filled ? 1.0 : 0.22, filled ? 1.0 : 0, minR, maxR);
+                }
+
+                const bx = 15.5 + (tNorm < 0.56 ? Math.sin(gTime * 6.5) * 0.85 : 0);
+                const by = 40.2 + Math.sin(gTime * 4.2) * 0.7;
+
+                if (tNorm < 0.56) {
+                    // Heybetli Boss Silüeti (boynuzlu + kanatlı + kırmızı gözlü)
+                    plotDisc(bx, by, 4.7, 0.68, 0.16, minR + 6, maxR);
+                    plotLine(bx - 3.0, by - 3.4, bx - 5.6, by - 7.2, 0.96, 0.42, minR + 6, maxR);
+                    plotLine(bx + 3.0, by - 3.4, bx + 5.6, by - 7.2, 0.96, 0.42, minR + 6, maxR);
+                    plotLine(bx - 4.4, by - 1, bx - 11.2, by - 4 + Math.sin(gTime * 8.5) * 1.5, 0.74, 0, minR + 6, maxR);
+                    plotLine(bx + 4.4, by - 1, bx + 11.2, by - 4 + Math.sin(gTime * 8.5) * 1.5, 0.74, 0, minR + 6, maxR);
+                    plotLine(bx - 4.2, by + 1.8, bx - 9.8, by + 4.0, 0.56, 0, minR + 6, maxR);
+                    plotLine(bx + 4.2, by + 1.8, bx + 9.8, by + 4.0, 0.56, 0, minR + 6, maxR);
+                    plot(bx - 1.6, by - 0.8, 1.0, 1.0, minR + 6, maxR);
+                    plot(bx + 1.6, by - 0.8, 1.0, 1.0, minR + 6, maxR);
+
+                    // Çapraz Hızlı Kılıç Kesisi Yayları
+                    const slashPhase = (tNorm * 4.0) % 1;
+                    if (slashPhase < 0.48) {
+                        const sp = slashPhase / 0.48;
+                        const flip = Math.floor(tNorm * 4.0) % 2 === 0 ? 1 : -1;
+                        for (let s = 0; s <= 13; s++) {
+                            const f = s / 13;
+                            if (Math.abs(f - sp) < 0.34) {
+                                const sx = bx + (f - 0.5) * 18 * flip;
+                                const sy = by + (f - 0.5) * 12 - Math.sin(f * Math.PI) * 3.4;
+                                plotDisc(sx, sy, 0.9, 1.0, 0.96, minR + 6, maxR);
+                            }
+                        }
+                    }
+                } else {
+                    // 0 HP Parçacık Patlaması + BOSS DOWN!
+                    const bt = (tNorm - 0.56) / 0.44;
+                    plotRing(bx, by, 2.2 + bt * 14, 1.15, Math.max(0, 1 - bt), Math.max(0, 1 - bt * 0.75), minR + 5, maxR);
+                    for (let p = 0; p < 28; p++) {
+                        const ang = (p / 28) * Math.PI * 2 + 0.25;
+                        const spd = 6.5 + (p % 4) * 3.4;
+                        const px = bx + Math.cos(ang) * spd * bt;
+                        const py = by + Math.sin(ang) * spd * bt + bt * bt * 7.2;
+                        plot(px, py, Math.max(0.2, 1 - bt * 0.6), p % 3 === 0 ? 1.0 : 0, minR + 5, maxR);
+                    }
+
+                    const flash = Math.sin(gTime * 18) > -0.35 ? 1.0 : 0.6;
+                    plotText('BOSS', 8, 34, 1.0, flash, minR, maxR);
+                    plotText('DOWN!', 6, 41, 1.0, 0.35, minR, maxR);
+
+                    // Zafer anında aşağıdan yukarı akan dot-matrix sohbet (chat) satırları
+                    for (let line = 0; line < 4; line++) {
+                        const cy = maxR - 2 - ((gTime * 10 + line * 3.2) % 10);
+                        const len = 5 + (line % 3) * 2;
+                        for (let cx = 2; cx < 2 + len; cx += 2) {
+                            plot(cx, cy, 0.72, cx === 2 ? 0.95 : 0, minR + 18, maxR);
+                        }
+                    }
+                }
+            }
+
+            /**
+             * ALT BÖLÜM KLİP 3 (23..57 SATIR = %62): KOMİK FİZİK FAIL
+             */
+            function renderGameFail(tNorm, gTime) {
+                const minR = SPLIT_ROW + 1;
+                const maxR = GRID_ROWS - 1;
+                const groundY = 51;
+
+                // Rampa ve zemin hattı
+                plotLine(1, groundY, 13, 44, 0.85, 0, minR, maxR);
+                plotLine(13, 44, 13, groundY, 0.45, 0, minR, maxR);
+                plotLine(1, groundY, GRID_COLS - 2, groundY, 0.42, 0, minR, maxR);
+
+                // Sağda hedef çember / engel
+                plotLine(24, 42, 24, groundY, 0.52, 0, minR, maxR);
+                plotRing(24, 39, 3.2, 0.65, 0.72, 0.25, minR, maxR);
+
+                if (tNorm < 0.54) {
+                    // Rampadan hızlanıp fırlayan ve havada takla atan karakter/araç
+                    const p = tNorm / 0.54;
+                    let cx, cy, ang;
+                    if (p < 0.36) {
+                        const rp = p / 0.36;
+                        cx = lerp(3, 13, rp);
+                        cy = lerp(groundY - 2, 42, rp);
+                        ang = -0.45;
+                    } else {
+                        const fp = (p - 0.36) / 0.64;
+                        cx = lerp(13, 24.5, fp);
+                        cy = 42 - Math.sin(fp * Math.PI) * 11.5 + fp * fp * 8.2;
+                        ang = fp * Math.PI * 3.4;
+                    }
+
+                    // Hareket izi noktaları
+                    plot(cx - 2.5, cy + 1.2, 0.35, 0, minR, maxR);
+                    plot(cx - 4.5, cy + 2.0, 0.22, 0, minR, maxR);
+
+                    // Dönen silüet
+                    const dx = Math.cos(ang) * 2.6;
+                    const dy = Math.sin(ang) * 2.6;
+                    plotLine(cx - dx, cy - dy, cx + dx, cy + dy, 0.96, 0.2, minR, maxR);
+                    plotDisc(cx + dy * 0.6, cy - dx * 0.6, 1.35, 1.0, 0.85, minR, maxR);
+                } else {
+                    // Çarpışma anı: şok dalgası + toz bulutu + NOOO!
+                    const ct = (tNorm - 0.54) / 0.46;
+                    const ix = 23.5;
+                    const iy = 47.5;
+
+                    plotRing(ix, iy, 1.8 + ct * 11.5, 1.0, Math.max(0, 1 - ct * 0.85), Math.max(0, 1 - ct * 0.65), minR, maxR);
+
+                    for (let p = 0; p < 16; p++) {
+                        const a = (p / 16) * Math.PI * 2;
+                        const dist = 2.0 + ct * (6.5 + (p % 3) * 2.5);
+                        const px = ix + Math.cos(a) * dist;
+                        const py = iy + Math.sin(a) * dist * 0.72 - ct * 2.4;
+                        plot(px, py, Math.max(0.25, 1 - ct * 0.65), p % 2 === 0 ? 0.95 : 0, minR, maxR);
+                    }
+
+                    const blink = Math.sin(gTime * 19) > -0.3 ? 1.0 : 0.55;
+                    plotText('NOOO!', 6, 30, 1.0, blink, minR, maxR);
+                }
+            }
+
+            /**
+             * ALT BÖLÜM KLİP 4 (23..57 SATIR = %62): SON SANİYE ARENA GOLÜ
+             */
+            function renderGameGoal(tNorm, gTime) {
+                const minR = SPLIT_ROW + 1;
+                const maxR = GRID_ROWS - 1;
+
+                // Arena kale çerçevesi ve üst geri sayım (0:01 -> 0:00)
+                const gx1 = 6;
+                const gx2 = GRID_COLS - 7;
+                const gyTop = 31;
+                const gyBot = 45;
+
+                plotLine(gx1, gyTop, gx2, gyTop, 0.82, 0, minR, maxR);
+                plotLine(gx1, gyTop, gx1, gyBot, 0.78, 0, minR, maxR);
+                plotLine(gx2, gyTop, gx2, gyBot, 0.78, 0, minR, maxR);
+
+                // File nokta ızgarası
+                for (let r = gyTop + 2; r < gyBot; r += 3) {
+                    for (let c = gx1 + 2; c < gx2; c += 3) {
+                        plot(c, r, 0.24, 0, minR, maxR);
+                    }
+                }
+
+                // Saha perspektif çizgileri
+                plotLine(0, maxR - 2, gx1, gyBot, 0.34, 0, minR, maxR);
+                plotLine(GRID_COLS - 1, maxR - 2, gx2, gyBot, 0.34, 0, minR, maxR);
+
+                if (tNorm < 0.54) {
+                    // Üstte son saniye kronometresi
+                    plotText('0:01', 9, minR + 2, 0.92, 0.85, minR, maxR);
+
+                    // Topun falsolu şut yörüngesi (sol alttan sağ üst köşeye)
+                    const p = tNorm / 0.54;
+                    const bx = lerp(5.5, 20.5, p) + Math.sin(p * Math.PI) * 3.2;
+                    const by = lerp(53.5, 36.2, p) - Math.sin(p * Math.PI) * 4.5;
+                    const bRad = lerp(2.2, 1.35, p);
+
+                    // Hız kuyruğu
+                    for (let k = 1; k <= 5; k++) {
+                        const tp = Math.max(0, p - k * 0.045);
+                        const tx = lerp(5.5, 20.5, tp) + Math.sin(tp * Math.PI) * 3.2;
+                        const ty = lerp(53.5, 36.2, tp) - Math.sin(tp * Math.PI) * 4.5;
+                        plotDisc(tx, ty, Math.max(0.5, bRad * (1 - k * 0.16)), 0.72 - k * 0.11, 0.9 - k * 0.15, minR, maxR);
+                    }
+
+                    plotDisc(bx, by, bRad, 1.0, 0.95, minR, maxR);
+                } else {
+                    // Gol patlaması + file dalgası + GOAL!
+                    const gt = (tNorm - 0.54) / 0.46;
+                    const gx = 20.5;
+                    const gy = 36.2;
+
+                    plotRing(gx, gy, 2.0 + gt * 13.5, 1.15, Math.max(0, 1 - gt * 0.8), Math.max(0, 1 - gt * 0.6), minR, maxR);
+
+                    for (let p = 0; p < 22; p++) {
+                        const ang = (p / 22) * Math.PI * 2;
+                        const spd = 6.0 + (p % 4) * 3.1;
+                        const px = gx + Math.cos(ang) * spd * gt;
+                        const py = gy + Math.sin(ang) * spd * gt;
+                        plot(px, py, Math.max(0.25, 1 - gt * 0.65), p % 2 === 0 ? 1.0 : 0, minR, maxR);
+                    }
+
+                    const blink = Math.sin(gTime * 20) > -0.3 ? 1.0 : 0.6;
+                    plotText('GOAL!', 6, 46, 1.0, blink, minR, maxR);
+                }
+            }
+
+            /**
+             * Flushes the 32x58 cell buffer to the slide canvas as crisp 60fps halftone dots
+             */
+            function flushGrid(slide, pal) {
+                const ctx = slide.ctx;
+                const w = slide.width;
+                const h = slide.height;
+
+                ctx.fillStyle = pal.bg;
+                ctx.fillRect(0, 0, w, h);
+
+                const sx = w / GRID_COLS;
+                const sy = h / GRID_ROWS;
+                const baseR = Math.min(sx, sy) * 0.43;
+
+                const { empty: bEmpty, dim: bDim, mid: bMid, bright: bBright, redDim: bRedDim, red: bRed } = gridBuckets;
+                bEmpty.length = 0;
+                bDim.length = 0;
+                bMid.length = 0;
+                bBright.length = 0;
+                bRedDim.length = 0;
+                bRed.length = 0;
+
+                for (let r = 0; r < GRID_ROWS; r++) {
+                    const cy = (r + 0.5) * sy;
+                    const rowOff = r * GRID_COLS;
+                    for (let c = 0; c < GRID_COLS; c++) {
+                        const i = rowOff + c;
+                        const v = cellVal[i];
+                        const red = cellRed[i];
+                        const cx = (c + 0.5) * sx;
+
+                        if (red > 0.55) {
+                            bRed.push(cx, cy, baseR * (0.9 + Math.min(0.2, v * 0.2)));
+                        } else if (red > 0.22) {
+                            bRedDim.push(cx, cy, baseR * 0.82);
+                        } else if (v > 0.78) {
+                            bBright.push(cx, cy, baseR * 0.98);
+                        } else if (v > 0.42) {
+                            bMid.push(cx, cy, baseR * 0.80);
+                        } else if (v > 0.14) {
+                            bDim.push(cx, cy, baseR * 0.62);
+                        } else {
+                            bEmpty.push(cx, cy, baseR * 0.32);
+                        }
+                    }
+                }
+
+                const drawBucket = (arr, color) => {
+                    if (!arr.length) return;
+                    ctx.fillStyle = color;
+                    ctx.beginPath();
+                    for (let i = 0; i < arr.length; i += 3) {
+                        const x = arr[i];
+                        const y = arr[i + 1];
+                        const rad = arr[i + 2];
+                        ctx.moveTo(x + rad, y);
+                        ctx.arc(x, y, rad, 0, Math.PI * 2);
+                    }
+                    ctx.fill();
+                };
+
+                drawBucket(bEmpty, pal.empty);
+                drawBucket(bDim, pal.dim);
+                drawBucket(bMid, pal.mid);
+                drawBucket(bBright, pal.bright);
+                drawBucket(bRedDim, pal.redDim);
+                drawBucket(bRed, pal.red);
+            }
+
+            /**
+             * Kinetik altyazıları aktif klip zamanına göre kelime bazlı vurgular
+             */
+            function updateCaptions(slide, clipSec) {
+                const caps = slide.clip.captions;
+                let subIdx = caps.length - 1;
+                for (let i = 0; i < caps.length; i++) {
+                    if (clipSec >= caps[i].start && clipSec < caps[i].end) {
+                        subIdx = i;
+                        break;
+                    }
+                }
+
+                const cap = caps[subIdx];
+                const prog = Math.min(0.999, Math.max(0, (clipSec - cap.start) / Math.max(0.01, cap.end - cap.start)));
+                const wordIdx = Math.floor(prog * cap.words.length);
+
+                if (subIdx !== slide.lastSubIdx) {
+                    slide.lastSubIdx = subIdx;
+                    slide.lastWordIdx = wordIdx;
+                    slide.subPill.classList.remove('caption-pop');
+                    slide.subPill.innerHTML = cap.words
+                        .map((w, idx) => `<span class="sub-word${idx === wordIdx ? ' is-active' : ''}">${w}</span>`)
+                        .join('');
+                    void slide.subPill.offsetWidth;
+                    slide.subPill.classList.add('caption-pop');
+                } else if (wordIdx !== slide.lastWordIdx) {
+                    slide.lastWordIdx = wordIdx;
+                    const spans = slide.subPill.querySelectorAll('.sub-word');
+                    spans.forEach((sp, idx) => sp.classList.toggle('is-active', idx === wordIdx));
+                }
+            }
+
+            // ---------------------------------------------------------------------
+            // 6. LEFT FLOATING CARD: LIVE AUDIO HYPE WAVEFORM & MINI EQ BARS
+            // ---------------------------------------------------------------------
+            function renderAudioWave(tNorm, pal) {
+                const climax = tNorm > 0.54 ? 0.96 : 0.34 + Math.sin(state.time * 4.2) * 0.12;
+                const isPeak = climax > 0.65;
+
+                // GPU-only scaleY animation for mini top-right EQ bars (zero layout reflow)
+                for (let idx = 0; idx < miniEqBars.length; idx++) {
+                    const scale = 0.3 + Math.abs(Math.sin(state.time * 13 + idx * 1.4)) * (isPeak ? 0.7 : 0.38);
+                    miniEqBars[idx].style.transform = `scaleY(${scale.toFixed(3)})`;
+                }
+
+                if (!state.badgesVisible || !audioWaveCanvas || !audioWaveW || !audioWaveH) return;
+
+                const ctx = audioWaveCtx;
+                ctx.fillStyle = pal.bg;
+                ctx.fillRect(0, 0, audioWaveW, audioWaveH);
+
+                const cols = 20;
+                const rows = 7;
+                const sx = audioWaveW / cols;
+                const sy = audioWaveH / rows;
+                const rad = Math.min(sx, sy) * 0.34;
+                const mid = Math.floor(rows / 2);
+
+                const { idle, norm, peak } = waveBuckets;
+                idle.length = 0;
+                norm.length = 0;
+                peak.length = 0;
+
+                for (let c = 0; c < cols; c++) {
+                    const wv = Math.abs(Math.sin(state.time * 9.8 + c * 0.52) * Math.cos(state.time * 3.1 - c * 0.34));
+                    const env = Math.sin((c / (cols - 1)) * Math.PI);
+                    const amp = Math.round(wv * env * (rows * 0.56) * (0.55 + climax * 0.78));
+                    const cx = (c + 0.5) * sx;
+                    for (let r = 0; r < rows; r++) {
+                        const d = Math.abs(r - mid);
+                        const cy = (r + 0.5) * sy;
+                        if (d <= amp) {
+                            if (d >= 2 && isPeak) peak.push(cx, cy);
+                            else norm.push(cx, cy);
+                        } else {
+                            idle.push(cx, cy);
+                        }
+                    }
+                }
+
+                const drawSet = (arr, color, rSize) => {
+                    if (!arr.length) return;
+                    ctx.fillStyle = color;
+                    ctx.beginPath();
+                    for (let i = 0; i < arr.length; i += 2) {
+                        ctx.moveTo(arr[i] + rSize, arr[i + 1]);
+                        ctx.arc(arr[i], arr[i + 1], rSize, 0, Math.PI * 2);
+                    }
+                    ctx.fill();
+                };
+
+                drawSet(idle, pal.empty, rad * 0.62);
+                drawSet(norm, pal.bright, rad);
+                drawSet(peak, pal.red, rad * 1.1);
+
+                // Only mutate DOM text/style when state flips
+                if (cardAudioState && lastAudioClimax !== isPeak) {
+                    lastAudioClimax = isPeak;
+                    cardAudioState.textContent = isPeak ? 'CLIP CAPTURED' : 'SCANNING STREAM';
+                    cardAudioState.style.color = isPeak ? 'var(--accent-red)' : 'var(--fg-secondary)';
+                }
+            }
+
+            // ---------------------------------------------------------------------
+            // 7. KLİP GEÇİŞ VE QUINTIC OTOMATİK KAYDIRMA YARDIMCILARI
+            // ---------------------------------------------------------------------
+            function syncActiveClipUI(newIdx) {
+                const idx = mod(newIdx, CLIP_COUNT);
+                if (state.activeIndex === idx) return;
+                state.activeIndex = idx;
+                const clip = CLIPS[idx];
+
+                edgeDots.forEach((dot, i) => dot.classList.toggle('is-active', i === idx));
+
+                state.targetScore = clip.score;
+                if (cardDbReadout) cardDbReadout.textContent = clip.dbPeak;
+                if (cardCategoryTag) cardCategoryTag.textContent = clip.category;
+                if (cardScoreBar) cardScoreBar.style.width = `${clip.score}%`;
+                if (scoreRingArc) {
+                    scoreRingArc.style.strokeDashoffset = (88 * (1 - clip.score / 100)).toFixed(1);
+                }
+            }
+
+            function triggerSwipePulse() {
+                swipePulseRing.classList.remove('is-swiping');
+                void swipePulseRing.offsetWidth;
+                swipePulseRing.classList.add('is-swiping');
+            }
+
+            function scrollToTarget(nextTargetPos, withSwipeCue) {
+                // Geriye doğru 0'ın altına iniliyorsa klonlu 4. slayttan pürüzsüz geriye sar
+                if (nextTargetPos < 0) {
+                    state.scrollPos += CLIP_COUNT;
+                    nextTargetPos += CLIP_COUNT;
+                }
+                state.targetPos = nextTargetPos;
+                state.isTweening = true;
+                state.tweenStartPos = state.scrollPos;
+                state.tweenEndPos = nextTargetPos;
+                state.tweenElapsed = 0;
+                state.clipElapsed = 0;
+                state.swipePulsePlayed = false;
+                if (withSwipeCue) triggerSwipePulse();
+                syncActiveClipUI(Math.round(nextTargetPos));
+            }
+
+            function jumpToClipIndex(targetClipIdx) {
+                const currBase = mod(Math.round(state.targetPos), CLIP_COUNT);
+                if (targetClipIdx === currBase) return;
+                // 3 -> 0 geçişinde ileriye klon slayt (4) üzerinden ak
+                if (currBase === CLIP_COUNT - 1 && targetClipIdx === 0) {
+                    scrollToTarget(CLIP_COUNT, true);
+                } else {
+                    scrollToTarget(targetClipIdx, false);
+                }
+            }
+
+            function resizeCanvases() {
+                const rect = phoneScreen.getBoundingClientRect();
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                const w = Math.max(180, Math.floor(rect.width));
+                const h = Math.max(320, Math.floor(rect.height));
+                slides.forEach((s) => {
+                    s.width = w;
+                    s.height = h;
+                    s.canvas.width = Math.floor(w * dpr);
+                    s.canvas.height = Math.floor(h * dpr);
+                    s.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                });
+
+                if (clipProgressTrack) {
+                    progressTrackWidth = clipProgressTrack.clientWidth || (w - 24);
+                }
+
+                if (audioWaveCanvas) {
+                    const aRect = audioWaveCanvas.getBoundingClientRect();
+                    if (aRect.width > 0 && aRect.height > 0) {
+                        audioWaveW = aRect.width;
+                        audioWaveH = aRect.height;
+                        audioWaveCanvas.width = Math.floor(audioWaveW * dpr);
+                        audioWaveCanvas.height = Math.floor(audioWaveH * dpr);
+                        audioWaveCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                    }
+                }
+            }
+
+            // ---------------------------------------------------------------------
+            // 8. MAIN 60FPS ANIMATION LOOP (ZERO LAYOUT REFLOW)
+            // ---------------------------------------------------------------------
+            let prevNow = performance.now();
+
+            function tick(now) {
+                requestAnimationFrame(tick);
+
+                // Skip rendering while browser tab is hidden to save CPU/GPU
+                if (document.hidden) {
+                    prevNow = now;
+                    return;
+                }
+
+                const dt = Math.min(0.05, (now - prevNow) / 1000);
+                prevNow = now;
+                state.time += dt;
+
+                // 1) Tema Canvas Renk Geçişi
+                const targetBlend = state.theme === 'light' ? 1 : 0;
+                state.themeBlend += (targetBlend - state.themeBlend) * Math.min(1, dt * 10);
+                const pal = getPalette(state.themeBlend);
+                // 2) SAĞA YATIK ÇAPRAZ 3D PERSPEKTİF + OTONOM SAĞ-SOL SALINIM (Soldaki Hero Metnine Uygun)
+                state.smoothMouseX += (state.mouseNormX - state.smoothMouseX) * Math.min(1, dt * 4.5);
+                state.smoothMouseY += (state.mouseNormY - state.smoothMouseY) * Math.min(1, dt * 4.5);
+
+                // Sağa ağırlıklı pürüzsüz sinüs salınımı: rotateY -14° .. +24° (merkez +5°), rotateX +12° ±1.5°, rotateZ +5.5° (+4.5°..+6.5°)
+                const swayPhase = state.time * 0.72;
+                // Calm: a fixed slanted pose that only floats gently up and down (no left-right turning or drift)
+                const autoRotY = -10.0;     // screen turned slightly toward the heading on the left
+                const autoRotX = 12.0 + Math.cos(state.time * 0.60) * 1.0;
+                const autoRotZ = 5.5;
+                const floatY = Math.sin(state.time * 0.9) * 8.0;
+                const driftX = 0;
+
+                // mouse only tilts slightly forward/back, never turns the phone sideways
+                const finalRotY = autoRotY;
+                const finalRotX = autoRotX - state.smoothMouseY * 3.0;
+
+                phone3DRig.style.transform =
+                    `scale(${sceneFit.toFixed(3)}) translate3d(${driftX.toFixed(2)}px, ${floatY.toFixed(2)}px, 0px) ` +
+                    `rotateX(${finalRotX.toFixed(2)}deg) rotateY(${finalRotY.toFixed(2)}deg) rotateZ(${autoRotZ.toFixed(2)}deg)`;
+
+                // Dinamik Cam Yansıması (sağa yatık salınımla senkronize kayar)
+                const sheenShift = ((finalRotY - 5.0) / 19.0) * 26;
+                glassReflection.style.transform = `translate3d(${sheenShift.toFixed(2)}%, 0, 0)`;
+
+                // Alt Gölge Dinamik Tepkisi (sağa yatış ve salınım yönüyle kayar)
+                const shadowScale = 1 - (floatY / 82);
+                const shadowX = 14 + driftX * 0.85 + (finalRotY - 5.0) * 0.42;
+                groundShadow.style.transform = `translate3d(calc(-50% + ${shadowX.toFixed(1)}px), 0, 0) scale(${shadowScale.toFixed(3)})`;
+                groundShadow.style.opacity = (0.84 - floatY * 0.015).toFixed(3);
+
+                // 3) Auto-Scroll Timer (advances every ~4.2s unless user is interacting)
+                if (state.autoScroll && !state.isDragging && !state.isTweening && now > state.manualPauseUntil) {
+                    state.clipElapsed += dt;
+
+                    if (!state.swipePulsePlayed && state.clipElapsed >= AUTO_SCROLL_INTERVAL - 0.58) {
+                        state.swipePulsePlayed = true;
+                        triggerSwipePulse();
+                    }
+
+                    if (state.clipElapsed >= AUTO_SCROLL_INTERVAL) {
+                        scrollToTarget(Math.round(state.targetPos) + 1, false);
+                    }
+                }
+
+                // 4) Scroll Position Easing (Quintic Ease-In-Out + Seamless Clone Reset)
+                if (!state.isDragging) {
+                    if (state.isTweening) {
+                        state.tweenElapsed += dt;
+                        const p = Math.min(1, state.tweenElapsed / SCROLL_TRANSITION_DUR);
+                        state.scrollPos = lerp(state.tweenStartPos, state.tweenEndPos, easeInOutQuint(p));
+                        if (p >= 1) {
+                            state.isTweening = false;
+                            state.scrollPos = state.tweenEndPos;
+                            // Wrap seamlessly from cloned first slide (index 4) back to 0
+                            if (state.scrollPos >= CLIP_COUNT) {
+                                state.scrollPos -= CLIP_COUNT;
+                                state.targetPos -= CLIP_COUNT;
+                            }
+                        }
+                    } else {
+                        const diff = state.targetPos - state.scrollPos;
+                        state.scrollPos += diff * Math.min(1, dt * 9.5);
+                        if (Math.abs(diff) < 0.0004) {
+                            state.scrollPos = state.targetPos;
+                            if (state.scrollPos >= CLIP_COUNT) {
+                                state.scrollPos -= CLIP_COUNT;
+                                state.targetPos -= CLIP_COUNT;
+                            }
+                        }
+                    }
+                }
+
+                // 5) GPU-Accelerated Progress Bar & Cached Timer Update
+                const tNorm = Math.min(1, Math.max(0, state.clipElapsed / AUTO_SCROLL_INTERVAL));
+                clipProgressBar.style.transform = `scaleX(${tNorm.toFixed(4)})`;
+                clipProgressDot.style.transform = `translate3d(${(tNorm * progressTrackWidth).toFixed(2)}px, -50%, 0)`;
+
+                const activeClip = CLIPS[state.activeIndex];
+                const nextTimerStr = `00:${String(activeClip.startSec + Math.floor(state.clipElapsed)).padStart(2, '0')}`;
+                if (nextTimerStr !== lastTimerStr) {
+                    lastTimerStr = nextTimerStr;
+                    clipTimerLabel.textContent = nextTimerStr;
+                }
+
+                // 6) Viral Skor Sayacı Yuvarlanma
+                if (Math.abs(state.targetScore - state.displayedScore) > 0.08) {
+                    state.displayedScore += (state.targetScore - state.displayedScore) * Math.min(1, dt * 9);
+                    if (cardScoreNum) cardScoreNum.textContent = Math.round(state.displayedScore);
+                } else if (cardScoreNum && cardScoreNum.textContent !== String(state.targetScore)) {
+                    state.displayedScore = state.targetScore;
+                    cardScoreNum.textContent = String(state.targetScore);
+                }
+
+                // 7) Klonlu 5 Slaytlık Dikey Şeridi GPU ile Kaydır ve Görünür Olanları 60fps Çiz
+                if (feedTrack) {
+                    feedTrack.style.transform = `translate3d(0, ${(-state.scrollPos * 100).toFixed(3)}%, 0)`;
+                }
+
+                for (let i = 0; i < slides.length; i++) {
+                    const s = slides[i];
+                    const absOff = Math.abs(s.trackIndex - state.scrollPos);
+
+                    const scale = 1 - Math.min(1, absOff) * 0.035;
+                    const opacity = absOff > 1.06 ? 0 : 1 - Math.max(0, absOff - 0.16) * 0.30;
+
+                    s.el.style.transform = `scale(${scale.toFixed(4)})`;
+                    s.el.style.opacity = opacity.toFixed(3);
+                    s.el.style.visibility = absOff > 1.08 ? 'hidden' : 'visible';
+
+                    if (absOff < 1.06) {
+                        const sSec = (s.clipIndex === state.activeIndex)
+                            ? state.clipElapsed
+                            : ((state.time * 0.85 + s.clipIndex * 1.1) % AUTO_SCROLL_INTERVAL);
+                        const sNorm = sSec / AUTO_SCROLL_INTERVAL;
+
+                        clearGrid();
+                        // ÜST %38: YAYINCI FACECAM
+                        renderTopStreamerCam(sNorm, s.clip.id, state.time);
+                        // ALT %62: OYUN SAHNESİ
+                        if (s.clip.id === 'fps') renderGameFPS(sNorm, state.time);
+                        else if (s.clip.id === 'boss') renderGameBoss(sNorm, state.time);
+                        else if (s.clip.id === 'fail') renderGameFail(sNorm, state.time);
+                        else renderGameGoal(sNorm, state.time);
+
+                        flushGrid(s, pal);
+                        updateCaptions(s, sSec);
+                    }
+                }
+
+                // 8) Sol Yüzen Ses Hype Dalga Formu & Mini EQ
+                renderAudioWave(tNorm, pal);
+            }
+
+            // ---------------------------------------------------------------------
+            // 9. CONTROLS, EMBED MODAL & INTERACTIONS
+            // ---------------------------------------------------------------------
+            function applyTheme(theme) {
+                state.theme = theme;
+                document.documentElement.setAttribute('data-theme', theme);
+                document.getElementById('themeLabel').textContent = theme === 'dark' ? 'Dark' : 'Light';
+                updateEmbedCode();
+            }
+
+            function applyTransparent(isTrans) {
+                state.transparent = isTrans;
+                document.documentElement.classList.toggle('is-transparent', isTrans);
+                document.body.classList.toggle('is-transparent', isTrans);
+            }
+
+            function applyBadges(visible) {
+                state.badgesVisible = visible;
+                phone3DRig.classList.toggle('badges-hidden', !visible);
+                document.getElementById('badgesToggleBtn').classList.toggle('is-active', visible);
+                if (visible) resizeCanvases();
+                updateEmbedCode();
+            }
+
+            function applyControls(visible) {
+                state.controlsVisible = visible;
+                document.getElementById('controlBar').classList.toggle('controls-hidden', !visible);
+            }
+
+            function updateEmbedCode() {
+                const transChk = document.getElementById('embedTransparentCheck');
+                const ctrlChk = document.getElementById('embedHideCtrlCheck');
+                const tVal = transChk && transChk.checked ? 1 : 0;
+                const cVal = ctrlChk && ctrlChk.checked ? 0 : 1;
+                const bVal = state.badgesVisible ? 1 : 0;
+
+                const query = `theme=${state.theme}&badges=${bVal}&controls=${cVal}&transparent=${tVal}`;
+                document.getElementById('embedCodePre').textContent =
+`<iframe
+  src="hero3d.html?${query}"
+  width="100%"
+  height="680"
+  style="border:none; background:transparent;"
+  allowtransparency="true"
+  loading="lazy">
+</iframe>`;
+            }
+
+            function bindEvents() {
+                // Telefon Ekranında Manuel Sürükleme (Otomatik kaydırmayı kısa süre duraklatır sonra devam eder)
+                phoneScreen.addEventListener('pointerdown', (e) => {
+                    state.isDragging = true;
+                    state.isTweening = false;
+                    state.dragStartY = e.clientY;
+                    state.dragLastY = e.clientY;
+                    state.dragStartScroll = state.scrollPos;
+                    state.dragVelocity = 0;
+                    phoneScreen.setPointerCapture(e.pointerId);
+                    state.manualPauseUntil = performance.now() + 3600;
+                });
+
+                phoneScreen.addEventListener('pointermove', (e) => {
+                    if (!state.isDragging) return;
+                    const h = phoneScreen.clientHeight || 480;
+                    const dy = e.clientY - state.dragStartY;
+                    const stepDy = e.clientY - state.dragLastY;
+                    state.dragLastY = e.clientY;
+                    state.dragVelocity = -stepDy / h;
+                    let nextScroll = state.dragStartScroll - (dy / h) * 1.1;
+                    // 0'ın altına çekilirse klonlu 4. slayt üzerinden kesintisiz geriye kaydır
+                    if (nextScroll < 0) {
+                        state.dragStartScroll += CLIP_COUNT;
+                        nextScroll += CLIP_COUNT;
+                    } else if (nextScroll > CLIP_COUNT) {
+                        state.dragStartScroll -= CLIP_COUNT;
+                        nextScroll -= CLIP_COUNT;
+                    }
+                    state.scrollPos = nextScroll;
+                });
+
+                const endDrag = (e) => {
+                    if (!state.isDragging) return;
+                    state.isDragging = false;
+                    if (e.pointerId !== undefined && phoneScreen.hasPointerCapture(e.pointerId)) {
+                        phoneScreen.releasePointerCapture(e.pointerId);
+                    }
+                    const base = Math.round(state.dragStartScroll);
+                    const delta = state.scrollPos - base;
+                    let target = base;
+                    if (delta > 0.20 || state.dragVelocity > 0.025) target += 1;
+                    else if (delta < -0.20 || state.dragVelocity < -0.025) target -= 1;
+
+                    const changed = target !== Math.round(state.targetPos);
+                    state.targetPos = target;
+                    if (changed) {
+                        state.clipElapsed = 0;
+                        state.swipePulsePlayed = false;
+                        syncActiveClipUI(target);
+                    }
+                    state.manualPauseUntil = performance.now() + 3400;
+                };
+
+                phoneScreen.addEventListener('pointerup', endDrag);
+                phoneScreen.addEventListener('pointercancel', endDrag);
+
+                // Fare tekerleği ile klip değiştirme
+                if (false) phoneScreen.addEventListener('wheel', (e) => {
+                    e.preventDefault();
+                    const now = performance.now();
+                    if (now < state.wheelLockUntil || Math.abs(e.deltaY) < 12) return;
+                    state.wheelLockUntil = now + 420;
+                    scrollToTarget(Math.round(state.targetPos) + (e.deltaY > 0 ? 1 : -1), false);
+                    state.manualPauseUntil = now + 3600;
+                }, { passive: false });
+
+                // Sağ kenar nokta sayfalama tıklamaları
+                edgeDots.forEach((dot) => {
+                    dot.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        jumpToClipIndex(parseInt(dot.dataset.index, 10));
+                        state.manualPauseUntil = performance.now() + 3600;
+                    });
+                });
+
+                // Çok hafif fare paralaksı (otomatik salınımın üzerine yumuşak eklenir)
+                window.addEventListener('pointermove', (e) => {
+                    if (e.pointerType === 'touch') return;
+                    state.mouseNormX = (e.clientX / window.innerWidth - 0.5) * 2;
+                    state.mouseNormY = (e.clientY / window.innerHeight - 0.5) * 2;
+                });
+
+                document.addEventListener('mouseleave', () => {
+                    state.mouseNormX = 0;
+                    state.mouseNormY = 0;
+                });
+
+                // Alt Kontrol Çubuğu
+                document.getElementById('themeToggleBtn').addEventListener('click', () => {
+                    applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+                });
+
+                document.getElementById('badgesToggleBtn').addEventListener('click', () => {
+                    applyBadges(!state.badgesVisible);
+                });
+
+                // Embed Modalı
+                const embedModal = document.getElementById('embedModal');
+                const copyStatusMsg = document.getElementById('copyStatusMsg');
+
+                document.getElementById('embedModalBtn').addEventListener('click', () => {
+                    updateEmbedCode();
+                    copyStatusMsg.textContent = 'Params: theme, badges, controls, transparent';
+                    embedModal.classList.remove('hidden');
+                });
+
+                document.getElementById('closeEmbedBtn').addEventListener('click', () => {
+                    embedModal.classList.add('hidden');
+                });
+
+                embedModal.addEventListener('click', (e) => {
+                    if (e.target === embedModal) embedModal.classList.add('hidden');
+                });
+
+                document.getElementById('embedTransparentCheck').addEventListener('change', updateEmbedCode);
+                document.getElementById('embedHideCtrlCheck').addEventListener('change', updateEmbedCode);
+
+                document.getElementById('copyCodeBtn').addEventListener('click', () => {
+                    try {
+                        const ta = document.createElement('textarea');
+                        ta.value = document.getElementById('embedCodePre').textContent;
+                        ta.style.position = 'fixed';
+                        ta.style.opacity = '0';
+                        document.body.appendChild(ta);
+                        ta.select();
+                        document.execCommand('copy');
+                        document.body.removeChild(ta);
+                        copyStatusMsg.textContent = 'Copied! Paste it into your landing page.';
+                        copyStatusMsg.style.color = 'var(--accent-red)';
+                        setTimeout(() => { copyStatusMsg.style.color = ''; }, 2200);
+                    } catch (err) {
+                        copyStatusMsg.textContent = 'Select and copy the code manually from the box.';
+                    }
+                });
+
+                window.addEventListener('resize', resizeCanvases);
+            }
+
+            // ---------------------------------------------------------------------
+            // 10. INITIALIZATION
+            // ---------------------------------------------------------------------
+            window.onload = function () {
+                try {
+                    buildSlides();
+                    resizeCanvases();
+                    applyTheme(state.theme);
+                    applyTransparent(state.transparent);
+                    applyBadges(state.badgesVisible);
+                    applyControls(state.controlsVisible);
+                    bindEvents();
+
+                    prevNow = performance.now();
+                    requestAnimationFrame(tick);
+                } catch (err) {
+                    console.error('3D Hero init error:', err);
+                }
+            };
+        })();
+    </script>
+</body>
+</html>
